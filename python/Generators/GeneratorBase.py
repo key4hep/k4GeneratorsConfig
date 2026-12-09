@@ -29,12 +29,14 @@ class GeneratorBase(ABC):
         self.setSelectorsDict()
         self.validateSelectorsDict()
 
+        # derive the LO EW parameters consistently and check the requested EW scheme
+        self.checkModelParameters()
+        self.checkEWScheme()
+
         # set the default model parameters:
         self.setDefaultModelParameters()
         # set the Generator specific parameters
         self.setModelParameters()
-        # check consistency: note that the ParameterSets have been defined, check with the particle masses
-        self.checkModelParameters()
 
         # define OutDir as generator name + process name, we assume that we are in the working directory
         self.outdir = (
@@ -212,39 +214,56 @@ class GeneratorBase(ABC):
     def setModelParameters(self):
         pass
 
+    # inverse alphaEM parameter carrying the coupling of each EW input scheme
+    EWSchemeAlphaParameter = {'Gmu': 'alphaEMLOM1', 'alpha0': 'alphaEMM1', 'alphaMZ': 'alphaEMMZM1'}
+
+    def supportedEWSchemes(self):
+        """EW input schemes the generator reproduces with the common inputs.
+        Override in the generator; None means the generator has a fixed internal EW treatment
+        (e.g. Pythia, Babayaga) and the EWScheme setting cannot be applied."""
+        return ("Gmu",)
+
+    def getEWScheme(self):
+        return self.procinfo.settings.get_ew_scheme()
+
+    def checkEWScheme(self):
+        scheme    = self.getEWScheme()
+        supported = self.supportedEWSchemes()
+        if supported is None:
+            if self.procinfo.settings.is_ew_scheme_set():
+                print(f"WARNING: {self.name} uses its internal EW treatment, EWScheme {scheme} is not applied")
+            return
+        if scheme not in supported:
+            raise RuntimeError(f"ERROR:{self.name}: EWScheme {scheme} not available, supported: {', '.join(supported)}")
+
+    def addAlphaEMParameter(self):
+        # add the alphaEM input of the requested scheme to the model parameters
+        self.addModelParameter(self.EWSchemeAlphaParameter[self.getEWScheme()])
+
     def checkModelParameters(self):
-        # retrieve the parameters
-        Gf          = ParameterClass.get_info("GFermi").value
-        mW          = ParameterClass.get_info("MW").value
-        mZ          = ParameterClass.get_info("MZ").value
-        sin2thetaLO = ParameterClass.get_info("sin2thetaLO").value
-        alphaEMLO   = ParameterClass.get_info("alphaEMLO").value
-        alphaEMLOM1 = ParameterClass.get_info("alphaEMLOM1").value
-        vev         = ParameterClass.get_info("VEV").value
-        # calculate the prediction from GF, MW, MZ
-        sin2thetaLOPred = 1.- mW**2 / mZ**2
-        alphaEMLOPred   = math.sqrt(2.)/math.pi*Gf*mW**2*sin2thetaLOPred
-        alphaEMLOM1Pred = 1./alphaEMLOPred
-        e2        = 4. *math.pi * alphaEMLOPred;
-        g1sq      = e2/(1.-sin2thetaLOPred);
-        g2sq      = e2/sin2thetaLOPred;
-        vevLOPred = 2.* mZ/math.sqrt(g1sq+g2sq)
-        # check compatibility of sin2theta with MW, MZ
-        if not self.isCompatible(sin2thetaLO, sin2thetaLOPred):
-            print(f"WARNING: sin2thetaLO not compatible with MW, MZ")
-            print(f" Input: {sin2thetaLO} Predicted: {sin2thetaLOPred}")
-        # check compatibility of alphaEMLO with GF, MW, MZ
-        if not self.isCompatible(alphaEMLO, alphaEMLOPred):
-            print(f"WARNING: alphaEMLO not compatible with GF, MW, MZ")
-            print(f" Input: {alphaEMLO} Predicted: {alphaEMLOPred}")
-        # check compatibility of alphaEMLOM1 with GF, MZ, MZ
-        if not self.isCompatible(alphaEMLOM1, alphaEMLOM1Pred):
-            print(f"WARNING: alphaEMLOM1 not compatible with GF, MW, MZ")
-            print(f" Input: {alphaEMLOM1} Predicted: {alphaEMLOM1Pred}")
-        # check VEV
-        if not self.isCompatible(vev, vevLOPred):
-            print(f"WARNING: vev not compatible with GF, MW, MZ")
-            print(f" Input: {vev} Predicted: {vevLOPred}")
+        """Derive the LO EW parameters from GF, MW, MZ so that all generators see a consistent set.
+        MW and MZ are taken from the particles, i.e. including ParticleData overrides of the input file.
+        A value which was set differently before (e.g. by a ParameterSet) is reported and replaced."""
+        Gf = ParameterClass.get_info("GFermi").value
+        mW = ParticleClass.get_info(24).mass
+        mZ = ParticleClass.get_info(23).mass
+        # tree-level relations
+        sin2thetaLO = 1.- mW**2 / mZ**2
+        alphaEMLO   = math.sqrt(2.)/math.pi*Gf*mW**2*sin2thetaLO
+        e2          = 4. *math.pi * alphaEMLO
+        g1sq        = e2/(1.-sin2thetaLO)
+        g2sq        = e2/sin2thetaLO
+        vev         = 2.* mZ/math.sqrt(g1sq+g2sq)
+        derived = { 'sin2thetaLO' : sin2thetaLO,
+                    'alphaEMLO'   : alphaEMLO,
+                    'alphaEMLOM1' : 1./alphaEMLO,
+                    'VEV'         : vev }
+        for name, value in derived.items():
+            current = ParameterClass.get_info(name).value
+            if not self.isCompatible(current, value):
+                print(f"WARNING: {name} not compatible with GF, MW, MZ, replaced")
+                print(f" Input: {current} Derived: {value}")
+            ParameterClass.set_info(name, value)
 
     def isCompatible(self, target, prediction):
         # maximum relative deviation

@@ -14,6 +14,10 @@ class KKMC(GeneratorBase):
 
         self.add2GeneratorDatacard(self.readTemplateFile())
 
+    def supportedEWSchemes(self):
+        # with KeyELW=0 the Born is fixed by alfinv and sin2thetaW: any alpha can be used
+        return ("Gmu", "alpha0", "alphaMZ")
+
     def setModelParameters(self):
         # there are some parameters we cannot set
         self.removeModelParticleProperty(pdg_code=6, property_type='width')
@@ -21,7 +25,15 @@ class KKMC(GeneratorBase):
         self.removeModelParticleProperty(pdg_code=25, property_type='width')
         # parameters to be set
         self.addModelParameter('GFermi')
-        self.addModelParameter('alphaEMM1')
+        # KKMC has a single coupling input (alfinv, xpar(30)) used in the Born.
+        # Without DIZET (KeyELW=0) it takes the alpha of the requested EW scheme, otherwise
+        # sigma differs from the other generators, e.g. by (137.036/132.185)^2 ~ 7.5% for G_mu,
+        # see https://github.com/key4hep/k4GeneratorsConfig/issues/87
+        # With DIZET (KeyELW=1) alfinv is the Thomson-limit input to the EW library.
+        if self.procinfo.settings.get_ew_mode() == 0:
+            self.addAlphaEMParameter()
+        else:
+            self.addModelParameter('alphaEMM1')
         self.addModelParameter('sin2thetaLO')
         # need to ensure MZ, Mtop are set:
         self.addModelParticleProperty(pdg_code=23, property_type='mass')
@@ -99,7 +111,7 @@ class KKMC(GeneratorBase):
         self.add2Key4hepScript(key4hepRun)
 
     def getParameterLabel(self, param):
-        parameterDict = { 'GFermi' : '_GFermi', 'alphaSMZ' : '_alphaSMZ', 'alphaEMM1': '_alphaEMM1', 'sin2thetaLO': '_sin2thetaW'}
+        parameterDict = { 'GFermi' : '_GFermi', 'alphaSMZ' : '_alphaSMZ', 'alphaEMM1': '_alphaEMM1', 'alphaEMLOM1': '_alphaEMM1', 'alphaEMMZM1': '_alphaEMM1', 'sin2thetaLO': '_sin2thetaW'}
         # alphas could be SigmaProcess:alphaSvalue
         if param not in parameterDict.keys():
             print(f"Warning::KKMC: parameter {param} has no translation in KKMC Parameter Dictionary")

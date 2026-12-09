@@ -137,6 +137,22 @@ class ProcessReader:
     def get_ew_mode(self):
         return self.get("ewmode", 0)
 
+    # electroweak input schemes: inputs (alpha, MW, MZ), sin2theta_W = 1 - MW^2/MZ^2 in all schemes
+    #   Gmu    : alpha derived from GF, MW, MZ (default)
+    #   alpha0 : alpha(0), Thomson limit
+    #   alphaMZ: alpha(MZ)
+    EWSchemes = ("Gmu", "alpha0", "alphaMZ")
+
+    def get_ew_scheme(self):
+        scheme = str(self.get("ewscheme", "Gmu"))
+        for known in self.EWSchemes:
+            if scheme.lower() == known.lower():
+                return known
+        raise ValueError(f"EWScheme {scheme} unknown, allowed values: {', '.join(self.EWSchemes)}")
+
+    def is_ew_scheme_set(self):
+        return self.get("ewscheme", None) is not None
+
     def get_weighted_mode(self):
         return self.get("eventmode", "unweighted")
 
