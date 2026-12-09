@@ -266,7 +266,8 @@ class generate(ProductionBase):
             except subprocess.CalledProcessError as e:
                 print(f"Execution error for {generator} in process {process}")
                 print(e.returncode)
-                print(e.output)
+                print(e.stdout.decode("utf-8", errors="replace"))
+                print(e.stderr.decode("utf-8", errors="replace"))
                 success = False
 
         return success
