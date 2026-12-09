@@ -29,6 +29,10 @@ class Pythia(GeneratorBase):
         self.selectorsDict['deltaphi']      = "DeltaPhi"
         self.selectorsDict['deltar']        = "DeltaR"
 
+    def supportedEWSchemes(self):
+        # fixed internal EW treatment, the EWScheme setting cannot be applied
+        return None
+
     def setModelParameters(self):
         # no alphaS and MZ, these are default
         self.addModelParameter('alphaEMMZ')
@@ -106,42 +110,28 @@ class Pythia(GeneratorBase):
         if self.procinfo.get("decay"):
             self.add_decay()
 
+    def addSelectorLine(self, selector, value):
+        # selector lines read by pythiaUserHooks:
+        #   1 pdg type comparator value
+        #   2 pdg1 pdg2 type comparator value
+        # a selector is only added once; compare complete selectors, not substrings (13 vs -13)
+        existing = [line.rsplit(" ", 1)[0] for line in self.getOptionalFileContent().splitlines()]
+        if selector not in existing:
+            self.add2OptionalFile(f"{selector} {value}\n")
+
     def add2ParticleSelector2Card(self, sel, name):
         Min, Max = sel.get_MinMax()
         flavs = sel.get_Flavours()
-        if len(flavs) == 2:
-            f1 = flavs[0]
-            f2 = flavs[1]
+        # either a single pair [f1, f2] or a list of pairs [[f1, f2], ...]
+        pairs = [flavs] if len(flavs) == 2 and not isinstance(flavs[0], (list, tuple)) else flavs
+        for f1, f2 in pairs:
             if (
                 str(f1) not in self.procinfo.get_finalstate_pdgString()
                 or str(f2) not in self.procinfo.get_finalstate_pdgString()
             ):
-                return
-
-            sname = f"2 {name} {f1} {f2} > {Min}"
-            if f" {name} {f1} {f2} >" not in self.getOptionalFileContent():
-                self.add2OptionalFile(f"{sname}\n")
-
-            sname = f"2 {f1} {f2} {name} < {Max}"
-            if f"  {f1} {f2} {name} <" not in self.getOptionalFileContent():
-                self.add2OptionalFile(f"{sname}\n")
-        else:
-            for fl in flavs:
-                f1 = fl[0]
-                f2 = fl[1]
-                if (
-                    str(f1) not in self.procinfo.get_finalstate_pdgString()
-                    or str(f2) not in self.procinfo.get_finalstate_pdgString()
-                ):
-                    continue
-
-            sname = f"2 {name} {f1} {f2} > {Min}"
-            if f" {name} {f1} {f2} >" not in self.getOptionalFileContent():
-                self.add2OptionalFile(f"{sname}\n")
-
-            sname = f"2 {f1} {f2} {name} < {Max}"
-            if f"  {f1} {f2} {name} <" not in self.cuts:
-                self.cuts += f"{sname}\n"
+                continue
+            self.addSelectorLine(f"2 {f1} {f2} {name} >", Min)
+            self.addSelectorLine(f"2 {f1} {f2} {name} <", Max)
 
     def add1ParticleSelector2Card(self, sel, name):
         # if the unit is deg or rad, we need to change it:
@@ -149,16 +139,9 @@ class Pythia(GeneratorBase):
         if sel.get_unit() == "rad" or sel.get_unit() == "deg":
             unit = "rad"
         Min, Max = sel.get_MinMax(unit)
-        f1 = sel.get_Flavours()
-
-        for f in f1:
-            sname = f"1 {f} {name} > {Min}"
-            if f"{f} {name} >" not in self.getOptionalFileContent():
-                self.add2OptionalFile(f"{sname}\n")
-
-            sname = f"1 {f} {name} < {Max}"
-            if f"{f} {name} <" not in self.getOptionalFileContent():
-                self.add2OptionalFile(f"{sname}\n")
+        for f in sel.get_Flavours():
+            self.addSelectorLine(f"1 {f} {name} >", Min)
+            self.addSelectorLine(f"1 {f} {name} <", Max)
 
     def add_decay(self):
         # Simple check first that parents are

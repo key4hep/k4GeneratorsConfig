@@ -29,6 +29,8 @@ class Sherpa(GeneratorBase):
         self.addModelParameter('GFermi')
         self.addModelParticleProperty(pdg_code=23, property_type='mass')
         self.addModelParticleProperty(pdg_code=23, property_type='width')
+        # MW is an input of the G_mu scheme, it must not be left at the generator default
+        self.addModelParticleProperty(pdg_code=24, property_type='mass')
         self.addModelParticleProperty(pdg_code=24, property_type='width')
 
     def execute(self):
@@ -57,10 +59,13 @@ class Sherpa(GeneratorBase):
             self.addOption2GeneratorDatacard("PDF_LIBRARY", "PDFESherpa")
         else:
             self.addOption2GeneratorDatacard("PDF_LIBRARY", "None")
+        # Sherpa 3 defaults are YFS:MODE Full and ME_QED:ENABLED true (QED FSR via Photons),
+        # both have to be switched off explicitly; the nested keys are those listed in the Sherpa Settings_Report
         if self.procinfo.get("fsrmode"):
-            self.addOption2GeneratorDatacard("YFS_MODE", "FULL")
+            self.addOption2GeneratorDatacard("YFS", "{MODE: Full}")
         else:
-            self.addOption2GeneratorDatacard("YFS_MODE", "None")
+            self.addOption2GeneratorDatacard("YFS", "{MODE: Off}")
+            self.addOption2GeneratorDatacard("ME_QED", "{ENABLED: false}")
         self.addOption2GeneratorDatacard("EVENTS", self.procinfo.settings.get_nevents())
         self.add2GeneratorDatacard("\n")
 
@@ -71,11 +76,16 @@ class Sherpa(GeneratorBase):
         eoutname = f"HepMC3_GenEvent[{self.GeneratorDatacardBase}.hepmc3]"
         self.addOption2GeneratorDatacard("EVENT_OUTPUT", eoutname)
 
+        # electroweak input scheme
+        self.addOption2GeneratorDatacard("EW_SCHEME", self.getSherpaEWScheme())
+        # real masses with fixed widths as in the other generators (Sherpa default: complex mass scheme)
+        self.addOption2GeneratorDatacard("WIDTH_SCHEME", "Fixed")
+
         # run settings
         for key in self.procDB.getDictRun():
             self.addOption2GeneratorDatacard(key,self.procDB.getDictRun()[key])
 
-        self.addOption2GeneratorDatacard("EVENT_GENERATION_MODE", self.procinfo.get("eventmode"))
+        self.addOption2GeneratorDatacard("EVENT_GENERATION_MODE", self.getSherpaEventMode())
         if self.gen_settings is not None:
             if "run" in self.gen_settings.keys():
                 for key, value in self.gen_settings["run"].items():
@@ -186,6 +196,24 @@ class Sherpa(GeneratorBase):
             print("Sherpa is not configured for LHE, using hepmc3")
 
         self.add2Key4hepScript(key4hepRun)
+
+    def getSherpaEventMode(self):
+        # Sherpa only recognises its own spelling: with "unweighted" it silently generates
+        # Weighted events (checked with Sherpa 3.1, see issue #87)
+        modeDict = { 'unweighted' : 'Unweighted', 'weighted' : 'Weighted',
+                     'partiallyunweighted' : 'PartiallyUnweighted' }
+        mode = self.procinfo.get("eventmode")
+        if mode is None:
+            mode = self.procinfo.settings.get_weighted_mode()
+        mode = str(mode)
+        if mode.lower() not in modeDict:
+            raise RuntimeError(f"ERROR:{self.name}: EventMode {mode} unknown, allowed: unweighted, weighted, partiallyunweighted")
+        return modeDict[mode.lower()]
+
+    def getSherpaEWScheme(self):
+        # only G_mu has been validated against the other generators
+        schemeDict = { 'Gmu' : 3 }
+        return schemeDict[self.getEWScheme()]
 
     def getModelName(self, model):
         # the model names are from sherpa, so wave through for now

@@ -3,14 +3,16 @@ BEAMS: [13, -13]
 BEAM_ENERGIES: 125.0
 MODEL: SM
 PDF_LIBRARY: None
-YFS_MODE: None
+YFS: {MODE: Off}
+ME_QED: {ENABLED: false}
 EVENTS: 10000
 
 ALPHAS(MZ): 0.1184
 GF: 1.16637e-05
 EVENT_OUTPUT: HepMC3_GenEvent[MuonColliderZH.hepmc3]
 EW_SCHEME: 3
-EVENT_GENERATION_MODE: unweighted
+WIDTH_SCHEME: Fixed
+EVENT_GENERATION_MODE: Unweighted
 
 PARTICLE_DATA:
   23: 
@@ -29,8 +31,8 @@ PARTICLE_DATA:
     Mass: 172
     Width: 1.50833649
   24: 
-    Width: 2.085
     Mass: 80.379
+    Width: 2.085
 
 
 PROCESSES:

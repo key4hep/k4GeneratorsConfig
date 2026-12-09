@@ -33,10 +33,7 @@ class Madgraph(GeneratorBase):
     def setModelParameters(self):
         # no alphaS and MZ, these are default
         self.addModelParameter('GFermi')
-        #self.addModelParameter('alphaEMMZM1')
-        #self.addModelParameter('alphaEMM1')
-        # for a coherent setting we need to use a derived value for alphaQED
-        #self.addModelParameter('alphaEMLOM1')
+        # the model loop_qcd_qed_sm_Gmu-full is the G_mu scheme: alphaQED is derived from GF, MW, MZ
         self.addModelParticleProperty(pdg_code=24, property_type='mass')
         self.addModelParticleProperty(pdg_code=23, property_type='width')
         self.addModelParticleProperty(pdg_code=24, property_type='width')
@@ -242,6 +239,18 @@ class Madgraph(GeneratorBase):
         content += "Main:WriteHepMC = on\n"
         content += "Beams:frameType = 4\n"
         content += "Main:numberOfEvents = {0}\n".format(self.procinfo.settings.get_nevents())
+        # Pythia showers the LHE events with its defaults, i.e. QED ISR from the beams and QED FSR
+        # from leptons and quarks: follow the ISR/FSR settings, as for the other generators.
+        # The QCD shower and hadronisation stay on (quark final states, top decays).
+        if self.procinfo.get("isrmode"):
+            content += "PartonLevel:ISR = on\n"
+            content += "PDF:lepton = on\n"
+        else:
+            content += "PartonLevel:ISR = off\n"
+            content += "PDF:lepton = off\n"
+        if not self.procinfo.get("fsrmode"):
+            content += "TimeShower:QEDshowerByL = off\n"
+            content += "TimeShower:QEDshowerByQ = off\n"
         self.add2OptionalFile(content)
 
     def getModelName(self, model):
