@@ -7,6 +7,7 @@
 #include "TH1D.h"
 
 #include "edm4hep/Constants.h"
+#include "edm4hep/EventHeaderCollection.h"
 #include "edm4hep/GeneratorEventParametersCollection.h"
 #include "edm4hep/GeneratorToolInfo.h"
 #include "edm4hep/MCParticleCollection.h"
@@ -157,12 +158,30 @@ int main(int argc, char** argv) {
     }
   }
 
+  // keep the sum of squared weights for correct uncertainties with weighted events
+  for (auto histos : {&costhetaHistos, &massHistos, &pTHistos, &pZHistos})
+    for (auto histo : *histos)
+      histo->Sumw2();
+
   //  loop over the events
   std::vector<edm4hep::LorentzVectorM*> selectedParticles;
   selectedParticles.resize(particlesList.size(), nullptr);
+  double sumWeights = 0.;
+  double nEvents = 0.;
   for (size_t iEntry = 0; iEntry < reader->getEntries(podio::Category::Event); ++iEntry) {
     if (iEntry)
       event = podio::Frame(reader->readNextEntry(podio::Category::Event));
+
+    // event weight: samples can be weighted (EventMode weighted, or a generator which did not
+    // unweight, e.g. Sherpa given "unweighted" instead of "Unweighted", see issue #87);
+    // ignoring the weights distorts the distributions
+    double weight = 1.;
+    const auto& evtHeaders = event.get<edm4hep::EventHeaderCollection>(edm4hep::labels::EventHeader);
+    if (evtHeaders.size() > 0) {
+      weight = evtHeaders[0].getWeight();
+    }
+    sumWeights += weight;
+    nEvents += 1.;
 
     // loop over the particles of the event:
     auto& mcParticles = event.get<edm4hep::MCParticleCollection>(edm4hep::labels::MCParticles);
@@ -182,7 +201,7 @@ int main(int argc, char** argv) {
     for (unsigned int ipart = 0; ipart < particlesList.size(); ipart++) {
       if (selectedParticles[ipart]) {
         double costheta = cos(selectedParticles[ipart]->Theta());
-        costhetaHistos[ipart]->Fill(costheta);
+        costhetaHistos[ipart]->Fill(costheta, weight);
       }
     }
 
@@ -191,9 +210,9 @@ int main(int argc, char** argv) {
       for (unsigned int ipart2 = ipart1 + 1; ipart2 < particlesList.size(); ipart2++) {
         if (selectedParticles[ipart1] && selectedParticles[ipart2]) {
           edm4hep::LorentzVectorM combParticle = *selectedParticles[ipart1] + *selectedParticles[ipart2];
-          massHistos[counter]->Fill(combParticle.mass());
-          pTHistos[counter]->Fill(combParticle.pt());
-          pZHistos[counter]->Fill(combParticle.pz());
+          massHistos[counter]->Fill(combParticle.mass(), weight);
+          pTHistos[counter]->Fill(combParticle.pt(), weight);
+          pZHistos[counter]->Fill(combParticle.pz(), weight);
         }
         counter++;
       }
@@ -207,6 +226,15 @@ int main(int argc, char** argv) {
       }
     }
   }
+  // the weights enter the shapes only: rescale so that the integral is the number of events,
+  // independent of the generator's weight normalisation (1, sigma, sigma/N, ...)
+  if (sumWeights > 0.) {
+    double norm = nEvents / sumWeights;
+    for (auto histos : {&costhetaHistos, &massHistos, &pTHistos, &pZHistos})
+      for (auto histo : *histos)
+        histo->Scale(norm);
+  }
+
   // instantiate the collection as pointer
   std::unique_ptr<TFile> outputFilePtr(TFile::Open(outFileName.c_str(), "RECREATE"));
   outputFilePtr->cd();

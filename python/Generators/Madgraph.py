@@ -1,3 +1,4 @@
+import math
 from .GeneratorBase import GeneratorBase
 from Particles import Particle as part
 
@@ -12,6 +13,9 @@ class Madgraph(GeneratorBase):
 
         self.add_header()
         self.executable = "mg5_aMC"
+
+        self.NbEventsSurplusFactor = 1.002
+        self.maxEventsPerRun    = 1000000
 
         self.setOptionalFileNameAndExtension(f"pythia{self.GeneratorDatacardBase}","cmnd")
         self.fill_PythiaCMND()
@@ -33,10 +37,7 @@ class Madgraph(GeneratorBase):
     def setModelParameters(self):
         # no alphaS and MZ, these are default
         self.addModelParameter('GFermi')
-        #self.addModelParameter('alphaEMMZM1')
-        #self.addModelParameter('alphaEMM1')
-        # for a coherent setting we need to use a derived value for alphaQED
-        #self.addModelParameter('alphaEMLOM1')
+        # the model loop_qcd_qed_sm_Gmu-full is the G_mu scheme: alphaQED is derived from GF, MW, MZ
         self.addModelParticleProperty(pdg_code=24, property_type='mass')
         self.addModelParticleProperty(pdg_code=23, property_type='width')
         self.addModelParticleProperty(pdg_code=24, property_type='width')
@@ -63,7 +64,18 @@ class Madgraph(GeneratorBase):
         self.addOption2GeneratorDatacard("generate", self.proc)
         # self.addOption2GeneratorDatacard("output", self.outdir+f"/{self.procinfo.get('procname')}")
         self.addOption2GeneratorDatacard("output", "Output")
-        self.addOption2GeneratorDatacard("launch", None)
+        # MadGraph caps a run at 1M events: above that, split into equal runs with multi_run,
+        # which repeats the run card (nevents is per run) and merges the LHE files.
+        # Only the first run uses iseed, MadGraph seeds the following ones itself.
+        nevents = int(self.procinfo.settings.get_nevents()*self.NbEventsSurplusFactor)
+        if nevents <= self.maxEventsPerRun:
+            self.addOption2GeneratorDatacard("launch", None)
+        else:
+            nruns = math.ceil(nevents/self.maxEventsPerRun)
+            nevents = math.ceil(nevents/nruns)
+            self.addOption2GeneratorDatacard("launch", "-i")
+            self.addOption2GeneratorDatacard("multi_run",nruns)
+        # the run_card parameters
         self.addOption2GeneratorDatacard("set iseed", self.procinfo.get_rndmSeed())
         self.addOption2GeneratorDatacard("set EBEAM", self.procinfo.get("sqrts") / 2.0)
 
@@ -72,8 +84,8 @@ class Madgraph(GeneratorBase):
 
         # now add the particles checking for overlap with ProcDB
         self.prepareParticles()
-        # temporary fix: increase LHE event size
-        self.addOption2GeneratorDatacard("set nevents", int(self.procinfo.settings.get_nevents()*1.002))
+        # temporary fix: increase LHE event size (events per run)
+        self.addOption2GeneratorDatacard("set nevents", nevents)
         if self.procinfo.get("isrmode"):
             if self.procinfo.get("beamstrahlung") is not None:
                 # if self.gen_settings is None:
@@ -242,6 +254,18 @@ class Madgraph(GeneratorBase):
         content += "Main:WriteHepMC = on\n"
         content += "Beams:frameType = 4\n"
         content += "Main:numberOfEvents = {0}\n".format(self.procinfo.settings.get_nevents())
+        # Pythia showers the LHE events with its defaults, i.e. QED ISR from the beams and QED FSR
+        # from leptons and quarks: follow the ISR/FSR settings, as for the other generators.
+        # The QCD shower and hadronisation stay on (quark final states, top decays).
+        if self.procinfo.get("isrmode"):
+            content += "PartonLevel:ISR = on\n"
+            content += "PDF:lepton = on\n"
+        else:
+            content += "PartonLevel:ISR = off\n"
+            content += "PDF:lepton = off\n"
+        if not self.procinfo.get("fsrmode"):
+            content += "TimeShower:QEDshowerByL = off\n"
+            content += "TimeShower:QEDshowerByQ = off\n"
         self.add2OptionalFile(content)
 
     def getModelName(self, model):

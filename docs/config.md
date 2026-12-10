@@ -33,7 +33,16 @@ default: 0 (turned off)
 
 - **Events**: Number of Monte-Carlo events to be generated.
 
-- **EWParamDevThreshold**: threshold for issueing a warning if in the EW parameters at LO a relative deviation is larger
+- **EWScheme**: electroweak input scheme, common to all generators (default: Gmu). In all schemes the inputs are $\alpha$, $M_W$, $M_Z$ with $\sin^2\theta_W = 1 - M_W^2/M_Z^2$; the schemes differ in the value of $\alpha$:
+  - `Gmu`: $\alpha_{G_\mu} = \sqrt{2} G_F M_W^2 \sin^2\theta_W/\pi$
+  - `alpha0`: $\alpha(0)$ (Thomson limit)
+  - `alphaMZ`: $\alpha(M_Z)$
+```yaml
+EWScheme: Gmu
+```
+  The LO parameters ($\sin^2\theta_W$, $\alpha_{G_\mu}$, vev) are derived from $G_F$ and the W and Z masses used for the process, including **ParticleData** overrides. Generators which cannot reproduce the requested scheme refuse to write a datacard. Currently Madgraph, Sherpa and Whizard support `Gmu`, KKMC supports all three schemes (for **EWMode** 0), and Pythia and Babayaga use their internal EW treatment.
+
+- **EWParamDevThreshold**: threshold for issueing a warning if a LO EW parameter set by a parameter set deviates by more than this relative amount from the value derived from $G_F$, $M_W$, $M_Z$ (it is then replaced by the derived value)
 
 - **NLO**: integer to turn on/off NLO with default: 0 (off)
 

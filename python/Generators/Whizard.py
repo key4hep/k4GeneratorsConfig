@@ -27,6 +27,8 @@ class Whizard(GeneratorBase):
         self.addModelParameter('GFermi')
         self.addModelParticleProperty(pdg_code=23, property_type='mass')
         self.addModelParticleProperty(pdg_code=23, property_type='width')
+        # MW is an input of the G_mu scheme, the SM_CKM default (80.419) differs from ours
+        self.addModelParticleProperty(pdg_code=24, property_type='mass')
         self.addModelParticleProperty(pdg_code=24, property_type='width')
 
     def execute(self):
@@ -182,8 +184,9 @@ class Whizard(GeneratorBase):
             key4hepRun += f"wget https://whizard.hepforge.org/circe_files/{accel}/{self.procinfo.get_BeamstrahlungFile()}\n"
         # back to normal
         key4hepRun += self.executable + " " + self.GeneratorDatacardName + "\n"
+        key4hepRun += f"mv proc.hepmc {self.GeneratorDatacardBase}.hepmc\n"
         if self.procinfo.get_output_format() == "edm4hep":
-            key4hepRun += f"convertHepMC2EDM4HEP -i hepmc3 -o edm4hep proc.hepmc {self.GeneratorDatacardBase}.edm4hep\n"
+            key4hepRun += f"convertHepMC2EDM4HEP -i hepmc3 -o edm4hep {self.GeneratorDatacardBase}.hepmc {self.GeneratorDatacardBase}.edm4hep\n"
 
         self.add2Key4hepScript(key4hepRun)
 
