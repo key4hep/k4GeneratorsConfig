@@ -1,6 +1,6 @@
 RANDOM_SEED: 42
 BEAMS: [11, -11]
-BEAM_ENERGIES: 175.0
+BEAM_ENERGIES: 125.0
 MODEL: HEFT
 PDF_LIBRARY: None
 YFS: {MODE: Off}
@@ -9,7 +9,7 @@ EVENTS: 10000
 
 ALPHAS(MZ): 0.1184
 GF: 1.16637e-05
-EVENT_OUTPUT: HepMC3_GenEvent[ZHDecay350.hepmc3]
+EVENT_OUTPUT: HepMC3_GenEvent[ZHDecay250.hepmc]
 EW_SCHEME: 3
 WIDTH_SCHEME: Fixed
 EVENT_GENERATION_MODE: Unweighted
@@ -46,6 +46,6 @@ HARD_DECAYS:
     25,5,-5: {Status: 2}
 
 SELECTORS:
-  - [PT, 15, 40, 175]
-  - [PT, 13, 40, 175]
-  - [PT, -13, 40, 175]
+  - [PT, 15, 20, 125]
+  - [PT, 13, 20, 125]
+  - [PT, -13, 20, 125]

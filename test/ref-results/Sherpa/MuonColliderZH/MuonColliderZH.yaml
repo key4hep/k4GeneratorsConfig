@@ -1,7 +1,7 @@
-RANDOM_SEED: 42
-BEAMS: [11, -11]
+RANDOM_SEED: 4711
+BEAMS: [13, -13]
 BEAM_ENERGIES: 125.0
-MODEL: HEFT
+MODEL: SM
 PDF_LIBRARY: None
 YFS: {MODE: Off}
 ME_QED: {ENABLED: false}
@@ -9,7 +9,7 @@ EVENTS: 10000
 
 ALPHAS(MZ): 0.1184
 GF: 1.16637e-05
-EVENT_OUTPUT: HepMC3_GenEvent[ZHDecay250.hepmc3]
+EVENT_OUTPUT: HepMC3_GenEvent[MuonColliderZH.hepmc]
 EW_SCHEME: 3
 WIDTH_SCHEME: Fixed
 EVENT_GENERATION_MODE: Unweighted
@@ -20,7 +20,7 @@ PARTICLE_DATA:
     Mass: 91.1876
   25: 
     Width: 0.00407
-    Mass: 125.1
+    Mass: 125
   15: 
     Massive: 1
   5: 
@@ -28,7 +28,7 @@ PARTICLE_DATA:
   4: 
     Massive: 1
   6: 
-    Mass: 172.5
+    Mass: 172
     Width: 1.50833649
   24: 
     Mass: 80.379
@@ -36,16 +36,5 @@ PARTICLE_DATA:
 
 
 PROCESSES:
-- 11 -11 -> 23 25:
+- 13 -13 -> 23 25:
     Order: {QCD: 0, EW: 2}
-
-HARD_DECAYS:
-  Enabled: true
-  Channels:
-    23,13,-13: {Status: 2}
-    25,5,-5: {Status: 2}
-
-SELECTORS:
-  - [PT, 15, 20, 125]
-  - [PT, 13, 20, 125]
-  - [PT, -13, 20, 125]
