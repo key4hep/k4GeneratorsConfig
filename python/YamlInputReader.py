@@ -3,6 +3,7 @@ import os
 import Selectors
 import Parameters as ParameterModule
 from Parameters import Parameter as ParameterClass
+from CKM import CKM
 
 class ProcessReader:
     """Class for loading YAML files"""
@@ -64,6 +65,12 @@ class ProcessReader:
             raise ValueError("No Generators set!")
         return getattr(self, "generators")
 
+    def get_process_name(self, proc, sqrtsOverride):
+        # the name of a process at an overridden sqrts, also used to assign the process specific cuts
+        if sqrtsOverride == 0:
+            return proc
+        return proc + "_" + str(int(sqrtsOverride*1000))
+
     def get_processes(self, sqrtsOverride=0):
         processes = getattr(self, "processes")
         if not processes:
@@ -74,8 +81,7 @@ class ProcessReader:
         # overwrite now sqrts with new value
         # now calculate the process extension if necessary
         if sqrtsOverride != 0:
-            procExt = "_" + str(int(sqrtsOverride*1000))
-            processes = {proc + procExt: value for proc, value in processes.items()}
+            processes = {self.get_process_name(proc, sqrtsOverride): value for proc, value in processes.items()}
             for proc, values in processes.items():
                 values["sqrts"] = sqrtsOverride
 
@@ -153,6 +159,10 @@ class ProcessReader:
     def is_ew_scheme_set(self):
         return self.get("ewscheme", None) is not None
 
+    def get_CKM(self):
+        # common to all generators, parameters which are not set are taken from the parameter set
+        return CKM(self.settings.get("ckm"))
+
     def get_weighted_mode(self):
         return self.get("eventmode", "unweighted")
 
@@ -173,12 +183,11 @@ class ProcessReader:
         pselectors = {}
         try:
             for proc in self.settings["selectors"]["Process"]:
+                # with a sqrts override the process has an extended name
+                procname = self.get_process_name(proc, sqrtsOverride)
                 for key, sel in self.settings["selectors"]["Process"][proc].items():
-                    # if sqrts >0, we have to extend the process ID with _sqrts so that the cuts are applied for all
-                    if sqrtsOverride > 0. :
-                        proc = proc+"_"+str(sqrtsOverride)
-                    pselectors[proc + key] = Selectors.Selectors(proc, key, sel)
-                self.procselectors[proc] = pselectors
+                    pselectors[procname + key] = Selectors.Selectors(procname, key, sel)
+                self.procselectors[procname] = pselectors
         except Exception as e:
             #print("Failed to find process specific cuts. Using global.")
             #print(e)

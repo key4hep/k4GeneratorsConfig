@@ -81,6 +81,8 @@ class Pythia(GeneratorBase):
 
         # now add the model parameters
         self.prepareParameters()
+        for key, value in self.getPythiaCKM().items():
+            self.addOption2GeneratorDatacard(key, value)
 
         # now add the particles checking for overlap with ProcDB
         self.prepareParticles()
@@ -194,6 +196,10 @@ class Pythia(GeneratorBase):
         else:
             return f"ParticleData:{name}"
         # return f"SigmaProcess:{name}"
+
+    def getParticlePropertyUnit(self):
+        # not used
+        pass
 
     def getParticleProperty(self, d):
         name = None

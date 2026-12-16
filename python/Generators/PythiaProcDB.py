@@ -56,7 +56,7 @@ class PythiaProcDB(ProcDBBase):
             self.write_Diphoton()
         elif tag == [[-11,11],[23,23]]:
             self.write_ZZ()
-        elif tag == [[-11,11],[24,24]]:
+        elif tag == [[-11,11],[-24,24]] or tag == [[-11,11],[24,24]]:
             self.write_WW()
         elif tag == [[-11,11],[23,25]]:
             self.write_run_ZH()
@@ -77,10 +77,14 @@ class PythiaProcDB(ProcDBBase):
 
     def write_ZZ(self):
         self.procdict['WeakDoubleBoson:ffbar2gmZgmZ'] = "on"
+        # only Z, no virtual photons. The Z line shape stays: without it the cross section is zero
+        self.procdict['WeakZ0:gmZmode'] = 2
         self.procdict['23:onMode'] = "on"
 
     def write_WW(self):
         self.procdict['WeakDoubleBoson:ffbar2WW'] = "on"
+        # on-shell bosons as in Sherpa, Whizard and Madgraph: the line shape lowers the cross section by 4% at 200 GeV
+        self.procdict['PhaseSpace:useBreitWigners'] = "off"
         self.procdict['24:onMode'] = "on"
 
     def write_run_ZH(self):

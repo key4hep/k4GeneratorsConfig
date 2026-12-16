@@ -1,0 +1,35 @@
+RANDOM_SEED: 4712
+BEAMS: [11, -11]
+BEAM_ENERGIES: 100.0
+MODEL: SM
+PDF_LIBRARY: None
+YFS: {MODE: Off}
+ME_QED: {ENABLED: false}
+EVENTS: 10000
+
+ALPHAS(MZ): 0.1184
+GF: 1.16637e-05
+EVENT_OUTPUT: HepMC3_GenEvent[ZZ200.hepmc]
+EW_SCHEME: 3
+WIDTH_SCHEME: Fixed
+CKM: {Matrix_Elements: {"0,0": 0.974005, "0,1": 0.226499, "0,2": 0.003615, "1,0": -0.226366, "1,1": 0.973199, "1,2": 0.040529, "2,0": 0.008541, "2,1": -0.039783, "2,2": 0.999172}}
+EVENT_GENERATION_MODE: Unweighted
+
+PARTICLE_DATA:
+  23: 
+    Mass: 91.1876
+    Width: 2.4952
+  6: 
+    Mass: 172
+    Width: 1.50833649
+  25: 
+    Mass: 125
+    Width: 0.00407
+  24: 
+    Mass: 80.379
+    Width: 2.085
+
+
+PROCESSES:
+- 11 -11 -> 23 23:
+    Order: {QCD: 0, EW: 2}

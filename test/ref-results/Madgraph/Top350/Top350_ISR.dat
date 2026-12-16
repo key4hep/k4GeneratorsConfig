@@ -26,6 +26,10 @@ set iseed 42
 set EBEAM 175.0
 set aS 0.1184
 set GF 1.16637e-05
+set lamWS 0.2265
+set AWS 0.79
+set rhoWS 0.144462
+set etaWS 0.366394
 set MZ 91.1876
 set WZ 2.4952
 set Mt 173

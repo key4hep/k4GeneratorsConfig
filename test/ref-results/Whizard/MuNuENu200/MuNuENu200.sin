@@ -1,0 +1,35 @@
+model = SM_CKM
+seed = 4711
+?isr_handler = false
+process proc = e1, E1 => e2, N2, E1, n1
+n_events = 10000
+sqrts = 200
+alphas = 0.1184
+GF = 1.16637e-05
+vckm11 = 0.974005
+vckm12 = 0.226499
+vckm13 = 0.003615
+vckm21 = -0.226366
+vckm22 = 0.973199
+vckm23 = 0.040529
+vckm31 = 0.008541
+vckm32 = -0.039783
+vckm33 = 0.999172
+mZ = 91.1876
+wZ = 2.4952
+mtop = 172
+wtop = 1.50833649
+mH = 125
+wH = 0.00407
+mW = 80.379
+wW = 2.085
+sample_format = hepmc
+?hepmc_output_cross_section = true
+?write_raw = false
+?unweighted = true
+cuts =  all 0.17453292519943295 < Theta <= 2.9670597283903604 [e2] 
+ and  all 0.17453292519943295 < Theta <= 2.9670597283903604 [E1] 
+ and  all 5 < Pt <= 100 [e2] 
+ and  all 5 < Pt <= 100 [E1] 
+compile
+simulate (proc) { iterations = 8:20000:"gw", 4:40000}

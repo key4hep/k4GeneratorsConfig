@@ -177,7 +177,7 @@ class GeneratorBase(ABC):
         try:
             key = self.selectorsDict[select.name.lower()]
         except:
-            print(f"{key} cannot be translated into a {self.name} selector")
+            print(f"{select.name} cannot be translated into a {self.name} selector")
             print(f"Ignoring the selector")
             return
 
@@ -188,6 +188,14 @@ class GeneratorBase(ABC):
             self.add2ParticleSelector2Card(select, key)
         else:
             print(f"{key} is a {select.NParticle} Particle selector, not implemented in {self.name}")
+
+    def getSelectorPairs(self, sel):
+        """Flavour pairs of a two particle selector with both particles in the final state.
+        The yaml input is either a single pair [f1, f2] or a list of pairs [[f1, f2], ...]"""
+        flavs = sel.get_Flavours()
+        pairs = flavs if isinstance(flavs[0], (list, tuple)) else [flavs]
+        finalState = self.procinfo.get_finalstate_pdgList()
+        return [(f1, f2) for f1, f2 in pairs if str(f1) in finalState and str(f2) in finalState]
 
     @abstractmethod
     def add1ParticleSelector2Card(self, sel, name):
@@ -239,6 +247,23 @@ class GeneratorBase(ABC):
     def addAlphaEMParameter(self):
         # add the alphaEM input of the requested scheme to the model parameters
         self.addModelParameter(self.EWSchemeAlphaParameter[self.getEWScheme()])
+
+    def getCKM(self):
+        """The common CKM matrix, None for processes which do not depend on it: pairs of fermions (except top)
+        or photons. Everything else has W bosons, in the hard process or in the decays."""
+        finalState = [abs(int(pdg)) for pdg in self.procinfo.get_finalstate_pdgList()]
+        ckm = self.procinfo.settings.get_CKM()
+        if len(finalState) == 2 and all(pdg in (1, 2, 3, 4, 5, 11, 12, 13, 14, 15, 16, 22) for pdg in finalState):
+            return None
+        return ckm
+
+    def getPythiaCKM(self):
+        """Pythia commands for the CKM matrix, also used for the decays of the Madgraph events.
+        Values outside of the narrow range Pythia allows are rejected without force"""
+        ckm = self.getCKM()
+        if ckm is None:
+            return {}
+        return {f"StandardModel:{name} force": value for name, value in ckm.get_magnitudes().items()}
 
     def checkModelParameters(self):
         """Derive the LO EW parameters from GF, MW, MZ so that all generators see a consistent set.
@@ -342,7 +367,7 @@ class GeneratorBase(ABC):
     def getGeneratorCommand(self,key,value):
         pass
 
-    def addOption2GeneratorDatacard(self,key,value,replace=True):
+    def addOption2GeneratorDatacard(self,key,value,unit="",replace=True):
         # check if the key is already defined in the datacard, then we take the last one (TBC):
         if replace is True:
             if key in self.__datacardContent:
@@ -459,13 +484,18 @@ class GeneratorBase(ABC):
             for attr in particle:
                 value = particle[attr]
                 prop  = self.getParticleProperty(attr)
+                unit  = self.getParticlePropertyUnit()
                 # writing out
                 if prop is not None:
                     command = self.getParticleOperator(pdg,prop)
                     if add2Datacard is True:
-                        self.addOption2GeneratorDatacard(command, value,replace=False)
+                        self.addOption2GeneratorDatacard(command, value, unit, replace=False)
                     else:
                         self.replaceOptionInGeneratorDatacard(command,value)
+
+    @abstractmethod
+    def getParticlePropertyUnit(self):
+        pass
 
     @abstractmethod
     def getParticleProperty(self, attr):
