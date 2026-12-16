@@ -177,7 +177,7 @@ class GeneratorBase(ABC):
         try:
             key = self.selectorsDict[select.name.lower()]
         except:
-            print(f"{key} cannot be translated into a {self.name} selector")
+            print(f"{select.name} cannot be translated into a {self.name} selector")
             print(f"Ignoring the selector")
             return
 

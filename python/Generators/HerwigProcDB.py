@@ -13,7 +13,7 @@ class HerwigProcDB(ProcDBBase):
         # choose as function of DBTag
         tag = copy.deepcopy(self.process.get_DBTag())
         # allow for e+e- and mu+mu- initial state
-        if tag[0] == [-11.11] or tag[0] == [-13,13]:
+        if tag[0] == [-11,11] or tag[0] == [-13,13]:
             tag[0] = [-11,11]
         # tag prepared compare
         if tag == [[-11,11],[-1,1]]:
@@ -34,7 +34,7 @@ class HerwigProcDB(ProcDBBase):
             self.write_Difermion(15)
         elif tag == [[-11,11],[23,23]]:
             self.write_WeakBosonPair(23)
-        elif tag == [[-11,11],[24,24]]:
+        elif tag == [[-11,11],[-24,24]] or tag == [[-11,11],[24,24]]:
             self.write_WeakBosonPair(24)
         elif tag == [[-11,11],[23,25]]:
             self.write_run_ZH()
@@ -47,7 +47,7 @@ class HerwigProcDB(ProcDBBase):
         MatrixElement = None
         if pdg < 7:
             MatrixElement = "MEee2gZ2qq"
-        elif pdg > 10 and pdg < 17:
+        elif pdg in (11, 13, 15):
             MatrixElement = "MEee2gZ2ll"
 
         # set the matrix element etc:
@@ -57,13 +57,14 @@ class HerwigProcDB(ProcDBBase):
                 self.procdict[f"set {MatrixElement}:MinimumFlavour"] = f"{pdg}"
                 self.procdict[f"set {MatrixElement}:MaximumFlavour"] = f"{pdg}"
             else:
-                print("FermionPair selection for leptons not implemented")
+                # the default is all charged leptons
+                lepton = {11: "Electron", 13: "Muon", 15: "Tau"}
+                self.procdict[f"set {MatrixElement}:Allowed"] = lepton[pdg]
 
     def write_WeakBosonPair(self, pdg):
         MatrixElement = "MEee2VV"
         self.procdict['insert SubProcess:MatrixElements 0'] = MatrixElement
-        self.procdict[f"set {MatrixElement}:MinimumFlavour"] = f"{pdg}"
-        self.procdict[f"set {MatrixElement}:MaximumFlavour"] = f"{pdg}"
+        self.procdict[f"set {MatrixElement}:Process"] = {23: "ZZ", 24: "WW"}[pdg]
 
     def write_run_ZH(self):
         self.procdict['insert SubProcess:MatrixElements 0'] = "MEee2ZH"

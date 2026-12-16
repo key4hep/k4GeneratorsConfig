@@ -13,10 +13,12 @@ class Herwig(GeneratorBase):
     def setModelParameters(self):
         # no alphaS and MZ, these are default
         self.addModelParameter('GFermi')
+        # alpha(0), used for the QED shower only
         self.addModelParameter('alphaEM')
-        self.addModelParameter('sin2theta')
+        # G_mu scheme (set in fill_run): sin2theta and the hard process alpha follow from GF, MW, MZ
         self.addModelParticleProperty(pdg_code=23, property_type='mass')
         self.addModelParticleProperty(pdg_code=23, property_type='width')
+        self.addModelParticleProperty(pdg_code=24, property_type='mass')
         self.addModelParticleProperty(pdg_code=24, property_type='width')
 
     def execute(self):
@@ -48,22 +50,16 @@ class Herwig(GeneratorBase):
 
         self.addOption2GeneratorDatacard("set EventGenerator:RandomNumberGenerator:Seed", self.procinfo.get_rndmSeed())
 
-        # ISR
-        if self.procinfo.get("isrmode"):
-            print("ISR NOT Implemented")
-            #self.addOption2GeneratorDatacard(f"set /Herwig/Particles/{beamA}:PDF", "/Herwig/Partons/DefaultPDF")
-            #self.addOption2GeneratorDatacard(f"set /Herwig/Particles/{beamB}:PDF", "/Herwig/Partons/DefaultPDF")
-        else:
+        # ISR: Herwig's default lepton PDF is the electron structure function
+        if not self.procinfo.get("isrmode"):
             self.addOption2GeneratorDatacard(f"set /Herwig/Particles/{beamA}:PDF", "/Herwig/Partons/NoPDF")
             self.addOption2GeneratorDatacard(f"set /Herwig/Particles/{beamB}:PDF", "/Herwig/Partons/NoPDF")
 
-        # FSR
-        if self.procinfo.get("fsrmode"):
-            print("FSR on to be implemented for Herwig")
-            #self.addOption2GeneratorDatacard("set /Herwig/Shower/SplittingGenerator:FSR", "Yes")
-        else:
-            print("FSR on to be implemented for Herwig")
-            #self.addOption2GeneratorDatacard("set /Herwig/Shower/SplittingGenerator:FSR", "No")
+        # FSR: the shower radiates photons by default, the QCD shower stays on
+        if not self.procinfo.get("fsrmode"):
+            self.addOption2GeneratorDatacard("set /Herwig/Shower/ShowerHandler:Interactions", "QCD")
+
+        self.addOption2GeneratorDatacard("set /Herwig/Model:EW/Scheme", "GMuScheme")
 
         # now add the model parameters
         self.prepareParameters()
@@ -77,9 +73,13 @@ class Herwig(GeneratorBase):
             value = self.procDB.getDict()[key]
             self.addOption2GeneratorDatacard(key,value)
 
+        self.writeAllSelectors()
+
         # the generator settings from yaml are set last as they superseed all previous settings
-        if self.gen_settings is not None:
-            for key, value in self.gen_settings.items():
+        # (read again: Herwig is case sensitive, the keys in gen_settings are lower case)
+        settings = self.procinfo.settings.get_block("herwig")
+        if settings is not None:
+            for key, value in settings.items():
                 self.addOption2GeneratorDatacard(key, value)
 
         # activate writing out the HepMC file
@@ -121,81 +121,53 @@ class Herwig(GeneratorBase):
         return parameterDict[param]
 
     def setSelectorsDict(self):
-        # set up the correspondance between the yamlInput and the Sherpa convention
-        self.selectorsDict['eta']   = "Eta"
-        self.selectorsDict['pt']   = "pt"
-        self.selectorsDict['et']   = "pt"
-        #self.selectorsDict['rapidity'] = "Rapidity"
-        #self.selectorsDict['theta'] = "Eta"
-
-        self.selectorsDict['mass']     = "Mass"
-        #self.selectorsDict['angle']    = "Angle"
-        self.selectorsDict['deltaeta']      = "DeltaR"
-        self.selectorsDict['deltarapidity'] = "DeltaY"
-        #self.selectorsDict['deltaphi']      = "DeltaPhi"
-        #self.selectorsDict['deltar']        = "DeltaR"
-
+        # set up the correspondance between the yamlInput and the Herwig convention
+        self.selectorsDict['pt']       = "KT"
+        self.selectorsDict['et']       = "KT"
+        self.selectorsDict['eta']      = "Eta"
+        self.selectorsDict['theta']    = "Eta"
+        self.selectorsDict['rapidity'] = "Rapidity"
+        self.selectorsDict['mass']     = "M"
 
     def add1ParticleSelector2Card(self, sel, name):
-        # if the unit is deg or rad, we need to change it:
-        unit = ""
-        if sel.get_unit() == "rad" or sel.get_unit() == "deg":
-            unit = "eta"
-        Min, Max = sel.get_MinMax(unit)
-        f1 = sel.get_Flavours()
-        for f in f1:
-            particle = self.pdg_to_herwig4cuts(f)
-            sname = f"insert Cuts:OneCuts 0 {particle}Cut"
-            if sname not in self.getGeneratorDatacard():
-                self.add2GeneratorDatacard(f"{sname}\n")
-            sname = f"set /Herwig/Cuts/{particle}Cut:{name}Min {Min}"
-            if f"set /Herwig/Cuts/{particle}Cut:{name}Min" not in self.getGeneratorDatacard():
-                self.add2GeneratorDatacard(f"{sname}\n")
-            sname = f"set /Herwig/Cuts/{particle}Cut:{name}Max {Max}"
-            if f"set /Herwig/Cuts/{particle}Cut:{name}Cut" not in self.getGeneratorDatacard():
-                self.add2GeneratorDatacard(f"{sname}\n")
+        # theta is converted to eta
+        Min, Max = sel.get_MinMax("eta" if sel.get_unit() in ("rad", "deg") else "")
+        unit = "*GeV" if name == "KT" else ""
+        for pdg in sel.get_Flavours():
+            if str(pdg) not in self.procinfo.get_finalstate_pdgString().split():
+                continue
+            cut, variables = self.pdg_to_herwigCut(pdg)
+            if name not in variables:
+                print(f"WARNING: Herwig has no {name} cut for pdg {pdg}, ignoring the selector")
+                continue
+            self.insertCut("OneCuts", cut)
+            self.addOption2GeneratorDatacard(f"set /Herwig/Cuts/{cut}:Min{name}", f"{Min}{unit}")
+            self.addOption2GeneratorDatacard(f"set /Herwig/Cuts/{cut}:Max{name}", f"{Max}{unit}")
 
     def add2ParticleSelector2Card(self, sel, name):
         Min, Max = sel.get_MinMax()
         flavs = sel.get_Flavours()
-        if len(flavs) == 2:
-            f1 = flavs[0]
-            f2 = flavs[1]
-            if (
-                str(f1) not in self.procinfo.get_finalstate_pdgString()
-                or str(f2) not in self.procinfo.get_finalstate_pdgString()
-            ):
-                return
-            particle = self.pdg_to_herwig4cuts(f1)
-            sname = f"insert Cuts:MultiCuts 0 /Herwig/Cuts/{particle}{name}Cut"
-            if sname not in self.getGeneratorDatacard():
-                self.add2GeneratorDatacard(f"{sname}\n")
-            sname = f"set /Herwig/Cuts/{particle}{name}Cut:{name}Min {Min}"
-            if f"set /Herwig/Cuts/{particle}{name}Cut:{name}Min" not in self.getGeneratorDatacard():
-                self.add2GeneratorDatacard(f"{sname}\n")
-            sname = f"set /Herwig/Cuts/{particle}{name}Cut:{name}Max {Max}"
-            if f"set /Herwig/Cuts/{particle}{name}Cut:{name}Max" not in self.getGeneratorDatacard():
-                self.add2GeneratorDatacard(f"{sname}\n")
-        else:
-            for fl in flavs:
-                f1 = fl[0]
-                f2 = fl[1]
-                if (
-                    str(f1) not in self.procinfo.get_finalstate_pdgString()
-                    or str(f2) not in self.procinfo.get_finalstate_pdgString()
-                ):
-                    continue
-            particle = self.pdg_to_herwig4cuts(f1)
-            sname = f"insert Cuts:MultiCuts 0 /Herwig/Cuts/{particle}{name}Cut"
-            if sname not in self.getGeneratorDatacard():
-                self.add2GeneratorDatacard(f"{sname}\n")
-            sname = f"set /Herwig/Cuts/{particle}{name}Cut:{name}Min {Min}"
-            if f"set /Herwig/Cuts/{particle}{name}Cut:{name}Min" not in self.getGeneratorDatacard():
-                self.add2GeneratorDatacard(f"{sname}\n")
-            sname = f"set /Herwig/Cuts/{particle}{name}Cut:{name}Max {Max}"
-            if f"set /Herwig/Cuts/{particle}{name}Cut:{name}Max" not in self.getGeneratorDatacard():
-                self.add2GeneratorDatacard(f"{sname}\n")
+        # either a single pair [f1, f2] or a list of pairs [[f1, f2], ...]
+        pairs = [flavs] if len(flavs) == 2 and not isinstance(flavs[0], (list, tuple)) else flavs
+        for f1, f2 in pairs:
+            finalState = self.procinfo.get_finalstate_pdgString().split()
+            if str(f1) not in finalState or str(f2) not in finalState:
+                continue
+            # Herwig has an invariant mass cut for lepton pairs only
+            if name != "M" or not all(11 <= abs(f) <= 16 for f in (f1, f2)):
+                print(f"WARNING: Herwig has no {name} cut for the pair {f1} {f2}, ignoring the selector")
+                continue
+            self.insertCut("MultiCuts", "MassCut")
+            self.addOption2GeneratorDatacard("set /Herwig/Cuts/MassCut:MinM", f"{Min}*GeV")
+            # a limit at sqrts would reject events without ISR by rounding
+            if Max < self.procinfo.get("sqrts"):
+                self.addOption2GeneratorDatacard("set /Herwig/Cuts/MassCut:MaxM", f"{Max}*GeV")
 
+    def insertCut(self, container, cut):
+        # snippets/EECollider.in removes all cuts
+        line = f"insert /Herwig/Cuts/Cuts:{container} 0 /Herwig/Cuts/{cut}\n"
+        if line not in self.getGeneratorDatacard():
+            self.add2GeneratorDatacard(line)
 
     def getParameterOperator(self, name):
         return f"set {name}"
@@ -222,7 +194,7 @@ class Herwig(GeneratorBase):
     def pdg_to_herwig(self, pdg, signed=True):
         apdg = abs(pdg)
         if type(pdg) is int:
-            particle_mapping = {1: "d", 52: "u", 3: "s", 4: "c", 5: "b", 6: "t",
+            particle_mapping = {1: "d", 2: "u", 3: "s", 4: "c", 5: "b", 6: "t",
                                 11: "e", 13: "mu", 15: "tau",
                                 12: "nu_e", 14: "nu_mu", 16: "nu_tau",
                                 21: "g",
@@ -258,16 +230,14 @@ class Herwig(GeneratorBase):
             else:
                 return f"Cant find Herwig id for pdg {pdg}"
 
-    def pdg_to_herwig4cuts(self, pdg):
-        apdg = abs(pdg)
-        if type(pdg) is int:
-            particle_mapping = {5: "BottomQuark", 6: "TopQuark",
-                                11: "ChargedLepton", 13: "ChargedLepton", 15: "ChargedLepton",
-                                12: "Lepton", 14: "Lepton", 16: "Lepton",
-                                22: "Photon", 23: "ZBoson", 24: "WBoson",
-                                25: "HiggsBoson"}
-            particle = particle_mapping.get(apdg,"ERROR")
-            if particle != "ERROR":
-                return particle
-            else:
-                return f"Cant find Herwig cuts id for pdg {pdg}"
+    def pdg_to_herwigCut(self, pdg):
+        # cut object in Herwig's defaults/Cuts.in and the variables it can cut on
+        apdg = abs(int(pdg))
+        if apdg in (11, 13, 15):
+            return "ChargedLeptonKtCut", ("KT", "Eta")
+        if apdg in (12, 14, 16):
+            return "LeptonKtCut", ("KT", "Eta")
+        cuts = {6: "TopKtCut", 23: "ZBosonKtCut", 24: "WBosonKtCut", 25: "HiggsBosonKtCut"}
+        if apdg in cuts:
+            return cuts[apdg], ("KT", "Rapidity")
+        return None, ()
