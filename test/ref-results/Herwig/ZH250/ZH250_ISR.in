@@ -10,6 +10,10 @@ set /Herwig/Model:EW/Scheme GMuScheme
 set /Herwig/Model:QCD/AlphaS 0.1184
 set /Herwig/Model:EW/FermiConstant 1.16637e-05
 set /Herwig/Model:EW/AlphaEM 0.007297352566354976
+set /Herwig/CKM:theta_12 0.228483
+set /Herwig/CKM:theta_13 0.003615
+set /Herwig/CKM:theta_23 0.04054
+set /Herwig/CKM:delta 1.195231
 set /Herwig/Particles/Z0:NominalMass 91.1876
 set /Herwig/Particles/Z0:Width 2.4952
 set /Herwig/Particles/t:NominalMass 172

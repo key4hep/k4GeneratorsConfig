@@ -81,6 +81,8 @@ class Pythia(GeneratorBase):
 
         # now add the model parameters
         self.prepareParameters()
+        for key, value in self.getPythiaCKM().items():
+            self.addOption2GeneratorDatacard(key, value)
 
         # now add the particles checking for overlap with ProcDB
         self.prepareParticles()

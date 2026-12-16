@@ -81,6 +81,13 @@ class Sherpa(GeneratorBase):
         # real masses with fixed widths as in the other generators (Sherpa default: complex mass scheme)
         self.addOption2GeneratorDatacard("WIDTH_SCHEME", "Fixed")
 
+        # Sherpa default: unit matrix
+        ckm = self.getCKM()
+        if ckm is not None:
+            elements = ", ".join(f'"{i},{j}": {element}' for i, row in enumerate(ckm.get_realMatrix())
+                                 for j, element in enumerate(row))
+            self.addOption2GeneratorDatacard("CKM", f"{{Matrix_Elements: {{{elements}}}}}")
+
         # run settings
         for key in self.procDB.getDictRun():
             self.addOption2GeneratorDatacard(key,self.procDB.getDictRun()[key])

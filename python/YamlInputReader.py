@@ -3,6 +3,7 @@ import os
 import Selectors
 import Parameters as ParameterModule
 from Parameters import Parameter as ParameterClass
+from CKM import CKM
 
 class ProcessReader:
     """Class for loading YAML files"""
@@ -157,6 +158,10 @@ class ProcessReader:
 
     def is_ew_scheme_set(self):
         return self.get("ewscheme", None) is not None
+
+    def get_CKM(self):
+        # common to all generators, parameters which are not set are taken from the parameter set
+        return CKM(self.settings.get("ckm"))
 
     def get_weighted_mode(self):
         return self.get("eventmode", "unweighted")

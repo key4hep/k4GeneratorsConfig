@@ -85,6 +85,8 @@ class Whizard(GeneratorBase):
         # now add the model checking for overlap
         self.prepareParameters()
 
+        self.write_CKM()
+
         # now add the particles checking for overlap with ProcDB
         self.prepareParticles()
 
@@ -107,6 +109,17 @@ class Whizard(GeneratorBase):
             self.CutKeyWdPresent = False
             self.aCutIsPresent   = False
             self.writeAllSelectors()
+
+    def write_CKM(self):
+        ckm = self.getCKM()
+        if ckm is None:
+            return
+        if self.getModel() != "SM_CKM":
+            print(f"WARNING: Whizard model {self.getModel()}: the CKM matrix of the input file is not applied")
+            return
+        for i, row in enumerate(ckm.get_realMatrix(), start=1):
+            for j, element in enumerate(row, start=1):
+                self.addOption2GeneratorDatacard(f"vckm{i}{j}", element)
 
     def add_decay(self):
         decay_opt = self.procinfo.get("decay")

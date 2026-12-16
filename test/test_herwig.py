@@ -17,6 +17,7 @@ INTERFACES = {
     "/Herwig/EventHandlers/Luminosity": {"Energy"},
     "/Herwig/Shower/ShowerHandler": {"Interactions"},
     "/Herwig/Model": {"EW/Scheme", "EW/FermiConstant", "EW/AlphaEM", "QCD/AlphaS"},
+    "/Herwig/CKM": {"theta_12", "theta_13", "theta_23", "delta"},
     "/Herwig/Analysis/HepMCFile": {"PrintEvent", "Format", "Units", "Filename"},
     "SubProcess": {"MatrixElements"},
     "MEee2gZ2ll": {"Allowed"},

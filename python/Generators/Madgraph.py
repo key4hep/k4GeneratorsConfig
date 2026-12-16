@@ -81,6 +81,7 @@ class Madgraph(GeneratorBase):
 
         # now add the particles checking for overlap with ProcDB
         self.prepareParameters()
+        self.write_CKM()
 
         # now add the particles checking for overlap with ProcDB
         self.prepareParticles()
@@ -110,6 +111,18 @@ class Madgraph(GeneratorBase):
         # else:
         #     self.add_default_Selectors()
         # now the structure is filled, transfer it to the baseclass
+
+    def write_CKM(self):
+        # the model has the expansion to O(lambda^3), i.e. |Vud| = 1-lambda^2/2
+        ckm = self.getCKM()
+        if ckm is None:
+            return
+        if self.getModel() != self.getModelName("sm"):
+            print(f"WARNING: Madgraph model {self.getModel()}: the CKM matrix of the input file is not applied")
+            return
+        rho, eta = ckm.get_rho_eta()
+        for name, value in (("lamWS", ckm.wolfLambda), ("AWS", ckm.wolfA), ("rhoWS", rho), ("etaWS", eta)):
+            self.addOption2GeneratorDatacard(f"set {name}", value)
 
     def get_BeamstrahlungPDLABEL(self):
         ecm = self.procinfo.sqrts
@@ -234,6 +247,9 @@ class Madgraph(GeneratorBase):
         if not self.procinfo.get("fsrmode"):
             content += "TimeShower:QEDshowerByL = off\n"
             content += "TimeShower:QEDshowerByQ = off\n"
+        # W decays
+        for key, value in self.getPythiaCKM().items():
+            content += f"{key} = {value}\n"
         self.add2OptionalFile(content)
 
     def getModelName(self, model):

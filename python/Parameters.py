@@ -174,6 +174,31 @@ WH = Parameter(
 )
 
 
+# CKM matrix: Wolfenstein parameters in the PDG definition, PDG 2020 as in the Whizard model SM_CKM
+CKMLambda = Parameter(
+    name="CKMLambda",
+    value=0.22650,
+    isParticleProperty=False
+)
+
+CKMA = Parameter(
+    name="CKMA",
+    value=0.790,
+    isParticleProperty=False
+)
+
+CKMRhoBar = Parameter(
+    name="CKMRhoBar",
+    value=0.141,
+    isParticleProperty=False
+)
+
+CKMEtaBar = Parameter(
+    name="CKMEtaBar",
+    value=0.357,
+    isParticleProperty=False
+)
+
 MU_R = Parameter(
     name="MU_R",
     value=91.188,

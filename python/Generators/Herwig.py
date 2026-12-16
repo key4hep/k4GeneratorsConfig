@@ -63,6 +63,11 @@ class Herwig(GeneratorBase):
 
         # now add the model parameters
         self.prepareParameters()
+        ckm = self.getCKM()
+        if ckm is not None:
+            for name, value in (("theta_12", ckm.theta12), ("theta_13", ckm.theta13),
+                                ("theta_23", ckm.theta23), ("delta", ckm.delta)):
+                self.addOption2GeneratorDatacard(f"set /Herwig/CKM:{name}", round(value, 6))
 
         # now add the particles checking for overlap with ProcDB
         self.prepareParticles()

@@ -248,6 +248,23 @@ class GeneratorBase(ABC):
         # add the alphaEM input of the requested scheme to the model parameters
         self.addModelParameter(self.EWSchemeAlphaParameter[self.getEWScheme()])
 
+    def getCKM(self):
+        """The common CKM matrix, None for processes which do not depend on it: pairs of fermions (except top)
+        or photons. Everything else has W bosons, in the hard process or in the decays."""
+        finalState = [abs(int(pdg)) for pdg in self.procinfo.get_finalstate_pdgList()]
+        ckm = self.procinfo.settings.get_CKM()
+        if len(finalState) == 2 and all(pdg in (1, 2, 3, 4, 5, 11, 12, 13, 14, 15, 16, 22) for pdg in finalState):
+            return None
+        return ckm
+
+    def getPythiaCKM(self):
+        """Pythia commands for the CKM matrix, also used for the decays of the Madgraph events.
+        Values outside of the narrow range Pythia allows are rejected without force"""
+        ckm = self.getCKM()
+        if ckm is None:
+            return {}
+        return {f"StandardModel:{name} force": value for name, value in ckm.get_magnitudes().items()}
+
     def checkModelParameters(self):
         """Derive the LO EW parameters from GF, MW, MZ so that all generators see a consistent set.
         MW and MZ are taken from the particles, i.e. including ParticleData overrides of the input file.

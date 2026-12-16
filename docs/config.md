@@ -42,6 +42,16 @@ EWScheme: Gmu
 ```
   The LO parameters ($\sin^2\theta_W$, $\alpha_{G_\mu}$, vev) are derived from $G_F$ and the W and Z masses used for the process, including **ParticleData** overrides. Generators which cannot reproduce the requested scheme refuse to write a datacard. Currently Madgraph, Sherpa and Whizard support `Gmu`, KKMC supports all three schemes (for **EWMode** 0), and Pythia and Babayaga use their internal EW treatment.
 
+- **CKM**: CKM matrix, common to all generators, given by the Wolfenstein parameters in the PDG definition. The matrix is unitary to all orders in $\lambda$. Parameters which are not set keep their default (PDG 2020); `Lambda: 0` is the unit matrix:
+```yaml
+CKM:
+  Lambda: 0.22650
+  A: 0.790
+  RhoBar: 0.141
+  EtaBar: 0.357
+```
+  Sherpa, Whizard and Pythia receive the matrix elements, Herwig the angles and Madgraph the Wolfenstein parameters. The Madgraph model uses the expansion to $\mathcal{O}(\lambda^3)$, e.g. $|V_{ud}| = 1-\lambda^2/2$, which changes $|V_{ud}|^2$ by 0.07%. Sherpa and Whizard get real elements, i.e. the CP violating phase only enters through the absolute values. The matrix is not written for pairs of fermions (except top) or photons, which do not depend on it at tree level. For Madgraph and Whizard it is only set in the default model.
+
 - **EWParamDevThreshold**: threshold for issueing a warning if a LO EW parameter set by a parameter set deviates by more than this relative amount from the value derived from $G_F$, $M_W$, $M_Z$ (it is then replaced by the derived value)
 
 - **NLO**: integer to turn on/off NLO with default: 0 (off)
