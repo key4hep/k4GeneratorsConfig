@@ -1,0 +1,89 @@
+# Four fermion final states with the full set of tree level diagrams (Order [4,0]),
+# i.e. including the non-resonant and interference contributions to WW and ZZ.
+# Pythia and Herwig only provide on-shell boson pairs: see WeakBosonPairProduction.yaml
+Generators:
+  - Sherpa
+  - Whizard
+  - Madgraph
+
+OutputFormat: edm4hep
+OutDir: Run-Cards
+Events: 10000
+EventMode: unweighted
+
+SqrtS: 200
+Model: SM
+ISRMode: 0
+
+# Wolfenstein parameters (PDG 2020, the default), enters the semileptonic channel
+CKM:
+  Lambda: 0.22650
+  A: 0.790
+  RhoBar: 0.141
+  EtaBar: 0.357
+
+Processes:
+  # W+W- and single W
+  MuNuENu200:
+     Final: [13, -14, -11, 12]
+     Order: [4,0]
+
+  # ZZ, Zgamma* and gamma*gamma*
+  MuMuTauTau200:
+     Final: [13, -13, 15, -15]
+     Order: [4,0]
+
+  # semileptonic W+W-
+  MuNuUD200:
+     Final: [13, -14, 2, -1]
+     Order: [4,0]
+
+# Common phase space for all charged fermions. The angular cut regulates the t-channel photon
+# of single W production, the mass cut the photon poles of the same flavour pairs.
+Selectors:
+  Process:
+    MuNuENu200:
+      Theta:
+        Min: 10
+        Max: 170
+        Unit: deg
+        Flavour: [13, -11]
+      PT:
+        Min: 5
+        Max: 100
+        Flavour: [13, -11]
+    MuMuTauTau200:
+      Theta:
+        Min: 10
+        Max: 170
+        Unit: deg
+        Flavour: [13, -13, 15, -15]
+      PT:
+        Min: 5
+        Max: 100
+        Flavour: [13, -13, 15, -15]
+      Mass:
+        Min: 10
+        Max: 200
+        Flavour: [[13, -13], [15, -15]]
+    MuNuUD200:
+      Theta:
+        Min: 10
+        Max: 170
+        Unit: deg
+        Flavour: [13, 2, -1]
+      PT:
+        Min: 5
+        Max: 100
+        Flavour: [13, 2, -1]
+
+ParticleData:
+  23:
+    mass: 91.1876
+    width: 2.4952
+  24:
+    mass: 80.379
+    width: 2.085
+
+Analysis:
+  Tools: [key4HEP]

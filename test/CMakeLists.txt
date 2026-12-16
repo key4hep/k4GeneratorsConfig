@@ -50,6 +50,8 @@ endforeach()
 
 # Herwig datacard content: process, cuts, ISR/FSR, EW scheme, only existing Herwig interfaces
 add_test(NAME herwigDatacards COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/test_herwig.py )
+# boson pair and four fermion datacard content: process, couplings and cuts
+add_test(NAME fourFermionDatacards COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/test_fourfermion.py )
 if(TEST_RUN_HERWIG)
   # flavours and cuts in the generated events
   add_test(NAME herwigEvents COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/check_herwig_events.py Run-Cards/Herwig )
