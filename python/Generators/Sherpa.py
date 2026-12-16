@@ -109,30 +109,9 @@ class Sherpa(GeneratorBase):
 
     def add2ParticleSelector2Card(self, sel, name):
         Min, Max = sel.get_MinMax()
-        flavs = sel.get_Flavours()
-        if len(flavs) == 2:
-            f1 = flavs[0]
-            f2 = flavs[1]
-            if (
-                str(f1) not in self.procinfo.get_finalstate_pdgString()
-                or str(f2) not in self.procinfo.get_finalstate_pdgString()
-            ):
-                return
-            sname = f"  - [{name}, {f1}, {f2}, {Min}, {Max}]"
-            if f"  - [{name}, {f1}, {f2}" not in self.getGeneratorDatacard():
-                self.add2GeneratorDatacard(f"{sname}\n")
-        else:
-            for fl in flavs:
-                f1 = fl[0]
-                f2 = fl[1]
-                if (
-                    str(f1) not in self.procinfo.get_finalstate_pdgString()
-                    or str(f2) not in self.procinfo.get_finalstate_pdgString()
-                ):
-                    continue
-                sname = f"  - [{name}, {f1}, {f2}, {Min}, {Max}]"
-                if f"  - [{name}, {f1}, {f2}" not in self.getGeneratorDatacard():
-                    self.add2GeneratorDatacard(f"{sname}\n")
+        for f1, f2 in self.getSelectorPairs(sel):
+            if f"  - [{name}, {f1}, {f2}," not in self.getGeneratorDatacard():
+                self.add2GeneratorDatacard(f"  - [{name}, {f1}, {f2}, {Min}, {Max}]\n")
 
     def add1ParticleSelector2Card(self, sel, name):
         # if the unit is deg or rad, we need to change it:

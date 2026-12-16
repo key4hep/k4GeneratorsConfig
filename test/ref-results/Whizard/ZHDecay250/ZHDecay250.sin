@@ -6,7 +6,7 @@ n_events = 10000
 sqrts = 250
 process decayZ = Z => e2, E2
 unstable Z (decayZ)
-process decayH = H => B, b
+process decayH = H => b, B
 unstable H (decayH)
 alphas = 0.1184
 GF = 1.16637e-05

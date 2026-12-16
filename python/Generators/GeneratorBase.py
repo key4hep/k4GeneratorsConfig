@@ -189,6 +189,14 @@ class GeneratorBase(ABC):
         else:
             print(f"{key} is a {select.NParticle} Particle selector, not implemented in {self.name}")
 
+    def getSelectorPairs(self, sel):
+        """Flavour pairs of a two particle selector with both particles in the final state.
+        The yaml input is either a single pair [f1, f2] or a list of pairs [[f1, f2], ...]"""
+        flavs = sel.get_Flavours()
+        pairs = flavs if isinstance(flavs[0], (list, tuple)) else [flavs]
+        finalState = self.procinfo.get_finalstate_pdgList()
+        return [(f1, f2) for f1, f2 in pairs if str(f1) in finalState and str(f2) in finalState]
+
     @abstractmethod
     def add1ParticleSelector2Card(self, sel, name):
         pass

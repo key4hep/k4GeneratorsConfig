@@ -154,46 +154,27 @@ class Madgraph(GeneratorBase):
                 decays += f"{part.name_from_pdg(child)} "
         self.proc += decays
 
+    def writeAllSelectors(self):
+        # "set pt_min_pdg {..}" replaces the complete dictionary in MadGraph:
+        # collect the cuts of all flavours first, then write each dictionary once
+        self.pdgCuts = {}
+        super().writeAllSelectors()
+        for name, cuts in self.pdgCuts.items():
+            values = ", ".join(f"{flav}: {value}" for flav, value in cuts.items())
+            self.add2GeneratorDatacard(f"set {name} {{{values}}}\n")
+
     def add2ParticleSelector2Card(self, sel, name):
         Min, Max = sel.get_MinMax()
-        flavs = sel.get_Flavours()
-        if len(flavs) == 2:
-            f1 = flavs[0]
-            f2 = flavs[1]
-            if (
-                str(f1) not in self.procinfo.get_finalstate_pdgString()
-                or str(f2) not in self.procinfo.get_finalstate_pdgString()
-            ):
-                return
-            self.add_min_max_cut(f1, name, Min, Max)
-            # sname = f"{name}_min_pdg"
-            # mincut = f"{f}: {Min}"
-            # self.run+=f"set {sname} {mincut}\n"
-            # sname = f"{name}_max_pdg"
-            # maxcut = f"{f}: {Max}"
-            # self.run+=f"set {sname} {maxcut}\n"
-
-        else:
-            for fl in flavs:
-                f1 = fl[0]
-                f2 = fl[1]
-                if (
-                    str(f1) not in self.procinfo.get_finalstate_pdgString()
-                    or str(f2) not in self.procinfo.get_finalstate_pdgString()
-                ):
-                    continue
-                if f1 != -f2:
-                    print("Cannot set cuts in MadGraph this way.")
-                self.add_min_max_cut(f1, name, Min, Max)
-                # sname = f"{name}_min_pdg"
-                # mincut = f"{f1}: {Min}"
-                # self.run+=f"set {sname} {mincut}\n"
-
-                # sname = f"{name}_max_pdg"
-                # maxcut = f"{f1}: {Max}"
-                # self.run+=f"set {sname} {maxcut}\n"
-
-                # self.addOption2GeneratorDatacard(sname, maxcut)
+        for f1, f2 in self.getSelectorPairs(sel):
+            # MadGraph has a minimum invariant mass per flavour and nothing else
+            if name != "mxx" or f1 != -f2:
+                print(f"WARNING: Madgraph has no {name} cut for the pair {f1} {f2}, ignoring the selector")
+                continue
+            self.add_pdg_cut(f"{name}_min_pdg", f1, Min)
+            # only opposite sign pairs, as requested
+            self.add_pdg_cut("mxx_only_part_antipart", "default", True)
+            if float(Max) < self.procinfo.get("sqrts"):
+                print(f"WARNING: Madgraph has no maximum {name} cut, ignoring {Max} for the pair {f1} {f2}")
 
     def add1ParticleSelector2Card(self, sel, name):
         # if the unit is deg or rad, we need to change it:
@@ -201,27 +182,14 @@ class Madgraph(GeneratorBase):
         if sel.get_unit() == "rad" or sel.get_unit() == "deg":
             unit = "eta"
         Min, Max = sel.get_MinMax(unit)
-        f1 = sel.get_Flavours()
-        for f in f1:
-            if f < 0:
-                continue
-            self.add_min_max_cut(f, name, Min, Max)
-            # sname = f"{name}_min_pdg"
-            # mincut = f"{f}: {Min}"
-            # self.run+=f"set {sname} {mincut}\n"
+        for f in sel.get_Flavours():
+            self.add_pdg_cut(f"{name}_min_pdg", f, Min)
+            self.add_pdg_cut(f"{name}_max_pdg", f, Max)
 
-            # sname = f"{name}_max_pdg"
-            # maxcut = f"{f}: {Max}"
-            # self.run+=f"set {sname} {maxcut}\n"
-
-    def add_min_max_cut(self, flav, name, Min, Max):
-        sname = f"{name}_min_pdg"
-        mincut = f"{{{flav}: {Min}}}"
-        self.add2GeneratorDatacard(f"set {sname} {mincut}\n")
-
-        sname = f"{name}_max_pdg"
-        maxcut = f"{{{flav}: {Max}}}"
-        self.add2GeneratorDatacard(f"set {sname} {maxcut}\n")
+    def add_pdg_cut(self, name, flav, value):
+        # the cuts apply to particles and antiparticles, MadGraph wants the positive pdg
+        flav = flav if flav == "default" else abs(flav)
+        self.pdgCuts.setdefault(name, {}).setdefault(flav, value)
 
     def write_file(self):
         self.fill_run()

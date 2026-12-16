@@ -13,14 +13,15 @@ class Whizard(GeneratorBase):
         self.procs = []
 
     def setSelectorsDict(self):
-        # set up the correspondance between the yamlInput and the Sherpa convention
+        # set up the correspondance between the yamlInput and the Whizard convention
+        # case sensitive: with an unknown observable Whizard ignores the cut and carries on
         self.selectorsDict['pt']    = "Pt"
         self.selectorsDict['energy']= "E"
-        self.selectorsDict['rapidity'] = "rap"
-        self.selectorsDict['eta']   = "eta"
+        self.selectorsDict['rapidity'] = "Rap"
+        self.selectorsDict['eta']   = "Eta"
         self.selectorsDict['theta'] = "Theta"
 
-        self.selectorsDict['mass']     = "m"
+        self.selectorsDict['mass']     = "M"
 
     def setModelParameters(self):
         # no alphaS and MZ, these are default
@@ -128,20 +129,9 @@ class Whizard(GeneratorBase):
 
     def add2ParticleSelector2Card(self, sel, name):
         Min, Max = sel.get_MinMax()
-        flavs = sel.get_Flavours()
-        if len(flavs) == 2:
-            f1 = self.pdg_to_whizard(flavs[0])
-            f2 = self.pdg_to_whizard(flavs[1])
-            if str(f1) not in self.finalstate or str(f2) not in self.finalstate:
-                return
-            self.addCut2GeneratorDatacard(" all {Min} < {name} <= {Max} [{f1},{f2}] \n")
-        else:
-            for fl in flavs:
-                f1 = self.pdg_to_whizard(fl[0])
-                f2 = self.pdg_to_whizard(fl[1])
-                if str(f1) not in self.finalstate or str(f2) not in self.finalstate:
-                    continue
-                self.addCut2GeneratorDatacard(f" all {Min} < {name} <= {Max} [{f1},{f2}] \n")
+        for pair in self.getSelectorPairs(sel):
+            f1, f2 = map(self.pdg_to_whizard, pair)
+            self.addCut2GeneratorDatacard(f" all {Min} < {name} <= {Max} [{f1},{f2}] \n")
 
     def add1ParticleSelector2Card(self, sel, name):
         # if the unit is deg or rad, we need to change it:
@@ -169,7 +159,11 @@ class Whizard(GeneratorBase):
     def write_integrate(self):
         for p in self.procs:
             self.add2GeneratorDatacard(f"integrate ({p})\n")
-        self.add2GeneratorDatacard("simulate (proc) { iterations = 5:5000}\n")
+        iterations = "5:5000"
+        if len(self.procinfo.get_finalstate_pdgList()) > 2:
+            # 5:5000 gives a few percent for four fermions: adapt the grids and weights first
+            iterations = '8:20000:"gw", 4:40000'
+        self.add2GeneratorDatacard(f"simulate (proc) {{ iterations = {iterations}}}\n")
 
     def fill_datacard(self):
         self.write_process()
@@ -256,7 +250,7 @@ class Whizard(GeneratorBase):
     def whizard_quarks(self, pdg):
         quark_mapping = {1: "d", 2: "u", 3: "s", 4: "c", 5: "b", 6: "t"}
         q = quark_mapping.get(abs(pdg), "")
-        return q.capitalize() if pdg > 0 else q
+        return q if pdg > 0 else q.capitalize()
 
     def whizard_MW_name(self, pdg):
         if abs(pdg) <= 2:

@@ -35,9 +35,5 @@ set WH 0.00407
 set MW 80.379
 set WW 2.085
 set nevents 10020
-set pt_min_pdg {15: 20}
-set pt_max_pdg {15: 125}
-set pt_min_pdg {15: 20}
-set pt_max_pdg {15: 125}
-set pt_min_pdg {13: 20}
-set pt_max_pdg {13: 125}
+set pt_min_pdg {15: 20, 13: 20}
+set pt_max_pdg {15: 125, 13: 125}

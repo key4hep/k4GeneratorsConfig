@@ -38,7 +38,5 @@ set nevents 10020
 set pdlabel isronlyll
 set lpp1 3
 set lpp2 -3
-set pt_min_pdg {23: 40}
-set pt_max_pdg {23: 175}
-set pt_min_pdg {25: 40}
-set pt_max_pdg {25: 175}
+set pt_min_pdg {23: 40, 25: 40}
+set pt_max_pdg {23: 175, 25: 175}
