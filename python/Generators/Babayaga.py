@@ -23,6 +23,10 @@ class Babayaga(GeneratorBase):
         # prepare the key4hep script
         self.fill_key4hepScript()
 
+    def supportedEWSchemes(self):
+        # fixed internal EW treatment, the EWScheme setting cannot be applied
+        return None
+
     def setModelParameters(self):
         # nothing to be set
         return

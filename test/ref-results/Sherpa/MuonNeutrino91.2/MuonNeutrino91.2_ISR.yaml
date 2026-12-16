@@ -10,7 +10,8 @@ EVENTS: 10000
 ALPHAS(MZ): 0.1184
 GF: 1.16637e-05
 EVENT_OUTPUT: HepMC3_GenEvent[MuonNeutrino91.2_ISR.hepmc]
-EVENT_GENERATION_MODE: unweighted
+WIDTH_SCHEME: Fixed
+EVENT_GENERATION_MODE: Unweighted
 EW_SCHEME: 3
 
 PARTICLE_DATA:
@@ -24,6 +25,7 @@ PARTICLE_DATA:
     Mass: 125
     Width: 0.00407
   24: 
+    Mass: 80.379
     Width: 2.085
 
 

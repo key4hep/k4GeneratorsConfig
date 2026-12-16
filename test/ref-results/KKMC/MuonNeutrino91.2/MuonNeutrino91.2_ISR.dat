@@ -72,7 +72,7 @@ BeginX
 **    Photon emission from final QUARKS
    29              1      KeyQSR=xpar(29)  Default is  1
 **    Coupling constants etc.
-   30  137.035999139      alfinv=xpar(30)  Inverse of alpha_QED at q^2=0
+   30  132.18516510406943      alfinv=xpar(30)  Inverse of alpha_QED at q^2=0
    31    389.37966e3      gnanob=xpar(31)  GeV^(-2)  --> NanoBarn conversion
    32    1.16637e-05      Gfermi=xpar(32)  Fermi coupling ( 1.16639e-5  [GeV^(-2)])
 **    PHOTOS++ adding photons in tau decays in HEPMC3 event record
@@ -147,7 +147,7 @@ BeginX
 ** Mass and width of Z-boson [GeV]
   502        91.1876      MZ  =xpar(502)  PDG 1996
 **     sin(thetaW)**2 where thetaW is electroweak mixing angle
-  503     0.223013      SwSq  =xpar(503) sin_squared of EW angle, from Dizet
+  503     0.22301322532678347      SwSq  =xpar(503) sin_squared of EW angle, from Dizet
   504         2.4952      GammZ =xpar(504) Z width, from Dizet
   505    80.358935e0      MW    =xpar(505) W mass,  from Dizet
   506   2.08825837e0      GammW =xpar(506) W width, from Dizet

@@ -8,7 +8,7 @@ alabaster==1.0.0
     # via sphinx
 babel==2.18.0
     # via sphinx
-certifi==2026.2.25
+certifi==2026.10.18
     # via requests
 cffi==2.0.0
     # via pycmarkgfm
@@ -21,7 +21,7 @@ docutils==0.22.4
     #   sphinx
     #   sphinx-rtd-theme
     #   sphinxcontrib-bibtex
-idna==3.11
+idna==3.15
     # via requests
 imagesize==2.0.0
     # via sphinx
@@ -46,7 +46,7 @@ mdit-py-plugins==0.5.0
 mdurl==0.1.2
     # via markdown-it-py
 myst-parser==5.0.0
-    # via -r requirements.txt.in
+    # via -r requirements.in
 packaging==26.0
     # via sphinx
 pybtex==0.25.1
@@ -59,13 +59,13 @@ pycmarkgfm==1.2.1
     # via sphinx-markdown-checkbox
 pycparser==3.0
     # via cffi
-pygments==2.19.2
+pygments==2.20.0
     # via sphinx
 pyyaml==6.0.3
     # via
     #   myst-parser
     #   pybtex
-requests==2.32.5
+requests==2.33.0
     # via sphinx
 roman-numerals==4.1.0
     # via sphinx
@@ -73,7 +73,7 @@ snowballstemmer==3.0.1
     # via sphinx
 sphinx==9.1.0
     # via
-    #   -r requirements.txt.in
+    #   -r requirements.in
     #   myst-parser
     #   sphinx-copybutton
     #   sphinx-design
@@ -81,19 +81,19 @@ sphinx==9.1.0
     #   sphinxcontrib-bibtex
     #   sphinxcontrib-jquery
 sphinx-copybutton==0.5.2
-    # via -r requirements.txt.in
+    # via -r requirements.in
 sphinx-design==0.7.0
-    # via -r requirements.txt.in
+    # via -r requirements.in
 sphinx-markdown-checkbox==0.1.0
-    # via -r requirements.txt.in
+    # via -r requirements.in
 sphinx-markdown-tables==0.0.17
-    # via -r requirements.txt.in
+    # via -r requirements.in
 sphinx-rtd-theme==3.1.0
-    # via -r requirements.txt.in
+    # via -r requirements.in
 sphinxcontrib-applehelp==2.0.0
     # via sphinx
 sphinxcontrib-bibtex==2.6.5
-    # via -r requirements.txt.in
+    # via -r requirements.in
 sphinxcontrib-devhelp==2.0.0
     # via sphinx
 sphinxcontrib-htmlhelp==2.1.0
@@ -106,5 +106,5 @@ sphinxcontrib-qthelp==2.0.0
     # via sphinx
 sphinxcontrib-serializinghtml==2.0.0
     # via sphinx
-urllib3==2.6.3
+urllib3==2.8.0
     # via requests

@@ -27,6 +27,8 @@ class Whizard(GeneratorBase):
         self.addModelParameter('GFermi')
         self.addModelParticleProperty(pdg_code=23, property_type='mass')
         self.addModelParticleProperty(pdg_code=23, property_type='width')
+        # MW is an input of the G_mu scheme, the SM_CKM default (80.419) differs from ours
+        self.addModelParticleProperty(pdg_code=24, property_type='mass')
         self.addModelParticleProperty(pdg_code=24, property_type='width')
 
     def execute(self):
