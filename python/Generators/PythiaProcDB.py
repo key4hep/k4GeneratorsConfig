@@ -56,7 +56,7 @@ class PythiaProcDB(ProcDBBase):
             self.write_Diphoton()
         elif tag == [[-11,11],[23,23]]:
             self.write_ZZ()
-        elif tag == [[-11,11],[24,24]]:
+        elif tag == [[-11,11],[-24,24]] or tag == [[-11,11],[24,24]]:
             self.write_WW()
         elif tag == [[-11,11],[23,25]]:
             self.write_run_ZH()

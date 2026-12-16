@@ -17,7 +17,14 @@ class MadgraphProcDB(ProcDBBase):
             pdg = abs(finalState[0])
             if isFermionPair:
                 self.write_Difermion(pdg)
+        elif len(finalState) > 2 and all( abs(pdg)<=16 for pdg in finalState):
+            self.write_MultiFermion()
 
     def write_Difermion(self,pdg):
         self.rundict['set pt_min_pdg'] = f"{{{pdg}: 0 }}"
+
+    def write_MultiFermion(self):
+        # the run card keeps the hadron collider cuts (ptl, ptj, etal, drll, drjj, ...) for e+e-:
+        # remove them, only the Selectors of the input file are applied
+        self.rundict['set no_parton_cut'] = None
 
