@@ -77,10 +77,14 @@ class PythiaProcDB(ProcDBBase):
 
     def write_ZZ(self):
         self.procdict['WeakDoubleBoson:ffbar2gmZgmZ'] = "on"
+        # only Z, no virtual photons. The Z line shape stays: without it the cross section is zero
+        self.procdict['WeakZ0:gmZmode'] = 2
         self.procdict['23:onMode'] = "on"
 
     def write_WW(self):
         self.procdict['WeakDoubleBoson:ffbar2WW'] = "on"
+        # on-shell bosons as in Sherpa, Whizard and Madgraph: the line shape lowers the cross section by 4% at 200 GeV
+        self.procdict['PhaseSpace:useBreitWigners'] = "off"
         self.procdict['24:onMode'] = "on"
 
     def write_run_ZH(self):

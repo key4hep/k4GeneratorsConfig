@@ -1,4 +1,6 @@
-# On-shell W+W- and ZZ production
+# On-shell W+W- and ZZ production.
+# Pythia keeps the Z line shape in ZZ (about 10% lower cross section at 200 GeV)
+# and uses its own electroweak couplings (WW: 0.7% lower)
 Generators:
   - Sherpa
   - Whizard

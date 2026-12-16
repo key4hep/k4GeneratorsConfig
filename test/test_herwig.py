@@ -22,7 +22,7 @@ INTERFACES = {
     "SubProcess": {"MatrixElements"},
     "MEee2gZ2ll": {"Allowed"},
     "MEee2gZ2qq": {"MinimumFlavour", "MaximumFlavour"},
-    "MEee2VV": {"Process"},
+    "MEee2VV": {"Process", "MassOption"},
     "/Herwig/Cuts/Cuts": {"OneCuts", "MultiCuts"},
     "/Herwig/Cuts/ChargedLeptonKtCut": {"MinKT", "MaxKT", "MinEta", "MaxEta"},
     "/Herwig/Cuts/HiggsBosonKtCut": {"MinKT", "MaxKT", "MinRapidity", "MaxRapidity"},

@@ -44,4 +44,5 @@ Next:numberShowEvent = 1
 321:mayDecay = true
 130:mayDecay = true
 WeakDoubleBoson:ffbar2WW = on
+PhaseSpace:useBreitWigners = off
 24:onMode = on

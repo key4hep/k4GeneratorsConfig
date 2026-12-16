@@ -44,8 +44,20 @@ class FourFermionDatacards(unittest.TestCase):
     def test_pythia_boson_pairs(self):
         # W+W- is sorted as [-24, 24]
         for final in ([24, -24], [-24, 24]):
-            self.assertIn("WeakDoubleBoson:ffbar2WW = on", make("Pythia", final))
-        self.assertIn("WeakDoubleBoson:ffbar2gmZgmZ = on", make("Pythia", [23, 23]))
+            card = make("Pythia", final)
+            self.assertIn("WeakDoubleBoson:ffbar2WW = on", card)
+            self.assertIn("PhaseSpace:useBreitWigners = off", card)
+        card = make("Pythia", [23, 23])
+        self.assertIn("WeakDoubleBoson:ffbar2gmZgmZ = on", card)
+        # no virtual photons; the cross section is zero without the Breit-Wigner
+        self.assertIn("WeakZ0:gmZmode = 2", card)
+        self.assertNotIn("PhaseSpace:useBreitWigners = off", card)
+
+    def test_herwig_boson_pairs(self):
+        for final, process in (([24, -24], "WW"), ([23, 23], "ZZ")):
+            card = make("Herwig", final)
+            self.assertIn(f"set MEee2VV:Process {process}", card)
+            self.assertIn("set MEee2VV:MassOption OnMassShell", card)
 
     def test_process(self):
         self.assertIn("- 11 -11 -> 13 -14 2 -1:", make("Sherpa", SEMILEPTONIC))

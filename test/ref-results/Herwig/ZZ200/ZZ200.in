@@ -27,6 +27,7 @@ set /Herwig/Particles/W+:Width 2.085
 cd /Herwig/MatrixElements
 insert SubProcess:MatrixElements 0 MEee2VV
 set MEee2VV:Process ZZ
+set MEee2VV:MassOption OnMassShell
 cd /Herwig/Generators
 insert EventGenerator:AnalysisHandlers 0 /Herwig/Analysis/HepMCFile
 set /Herwig/Analysis/HepMCFile:PrintEvent 10000

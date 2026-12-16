@@ -65,6 +65,9 @@ class HerwigProcDB(ProcDBBase):
         MatrixElement = "MEee2VV"
         self.procdict['insert SubProcess:MatrixElements 0'] = MatrixElement
         self.procdict[f"set {MatrixElement}:Process"] = {23: "ZZ", 24: "WW"}[pdg]
+        # on-shell bosons as in Sherpa, Whizard and Madgraph: the default generates their line shape,
+        # the cross section at 200 GeV is 7% (WW) and 10% (ZZ) lower
+        self.procdict[f"set {MatrixElement}:MassOption"] = "OnMassShell"
 
     def write_run_ZH(self):
         self.procdict['insert SubProcess:MatrixElements 0'] = "MEee2ZH"
