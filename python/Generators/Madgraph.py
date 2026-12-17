@@ -154,43 +154,35 @@ class Madgraph(GeneratorBase):
     def add2ParticleSelector2Card(self, sel, name):
         Min, Max = sel.get_MinMax()
         flavs = sel.get_Flavours()
-        if len(flavs) == 2:
-            f1 = flavs[0]
-            f2 = flavs[1]
+        # either a single pair [f1, f2] or a list of pairs [[f1, f2], ...]
+        pairs = [flavs] if not isinstance(flavs[0], (list, tuple)) else flavs
+        for f1, f2 in pairs:
             if (
                 str(f1) not in self.procinfo.get_finalstate_pdgString()
                 or str(f2) not in self.procinfo.get_finalstate_pdgString()
             ):
-                return
-            self.add_min_max_cut(f1, name, Min, Max)
-            # sname = f"{name}_min_pdg"
-            # mincut = f"{f}: {Min}"
-            # self.run+=f"set {sname} {mincut}\n"
-            # sname = f"{name}_max_pdg"
-            # maxcut = f"{f}: {Max}"
-            # self.run+=f"set {sname} {maxcut}\n"
-
-        else:
-            for fl in flavs:
-                f1 = fl[0]
-                f2 = fl[1]
-                if (
-                    str(f1) not in self.procinfo.get_finalstate_pdgString()
-                    or str(f2) not in self.procinfo.get_finalstate_pdgString()
-                ):
-                    continue
-                if f1 != -f2:
-                    print("Cannot set cuts in MadGraph this way.")
+                continue
+            # particle-antiparticle pairs only, the neutral bosons are their own antiparticle
+            if f1 != -f2 and not (f1 == f2 and f1 in (21, 22, 23, 25)):
+                print("Cannot set cuts in MadGraph this way.")
+                continue
+            if name == "mxx":
+                self.add_mass_cut(abs(f1), Min, Max)
+            else:
                 self.add_min_max_cut(f1, name, Min, Max)
-                # sname = f"{name}_min_pdg"
-                # mincut = f"{f1}: {Min}"
-                # self.run+=f"set {sname} {mincut}\n"
 
-                # sname = f"{name}_max_pdg"
-                # maxcut = f"{f1}: {Max}"
-                # self.run+=f"set {sname} {maxcut}\n"
-
-                # self.addOption2GeneratorDatacard(sname, maxcut)
+    def add_mass_cut(self, pdg, Min, Max):
+        # the lower limit is set per particle, it is squared: only write it if there is one
+        if float(Min) > 0:
+            self.add2GeneratorDatacard(f"set mxx_min_pdg {{{pdg}: {Min}}}\n")
+        # there is no mxx_max_pdg: the upper limit is set for all pairs of leptons, b quarks, jets or photons
+        if float(Max) < self.procinfo.get("sqrts"):
+            maxNames = {11: "mmllmax", 13: "mmllmax", 15: "mmllmax", 22: "mmaamax", 5: "mmbbmax",
+                        1: "mmjjmax", 2: "mmjjmax", 3: "mmjjmax", 4: "mmjjmax"}
+            if pdg in maxNames:
+                self.add2GeneratorDatacard(f"set {maxNames[pdg]} {Max}\n")
+            else:
+                print(f"WARNING: Madgraph has no upper mass cut for pairs of pdg {pdg}, ignoring it")
 
     def add1ParticleSelector2Card(self, sel, name):
         # if the unit is deg or rad, we need to change it:
