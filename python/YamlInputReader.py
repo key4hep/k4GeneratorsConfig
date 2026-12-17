@@ -4,6 +4,12 @@ import Selectors
 import Parameters as ParameterModule
 from Parameters import Parameter as ParameterClass
 
+def processExtension(sqrts):
+    """Suffix of the process names for an energy set with --sqrts, empty if the energy is taken from the yaml file"""
+    if sqrts == 0:
+        return ""
+    return "_" + str(int(sqrts*1000))
+
 class ProcessReader:
     """Class for loading YAML files"""
 
@@ -29,6 +35,7 @@ class ProcessReader:
                     setattr(self, "events", value)
             else:
                 setattr(self, key.lower(), value)
+        self.CheckObsoleteKeys()
         self.LoadCuts(sqrts)
         self.CheckDefaults()
         self.LoadAnalysis()
@@ -74,8 +81,7 @@ class ProcessReader:
         # overwrite now sqrts with new value
         # now calculate the process extension if necessary
         if sqrtsOverride != 0:
-            procExt = "_" + str(int(sqrtsOverride*1000))
-            processes = {proc + procExt: value for proc, value in processes.items()}
+            processes = {proc + processExtension(sqrtsOverride): value for proc, value in processes.items()}
             for proc, values in processes.items():
                 values["sqrts"] = sqrtsOverride
 
@@ -159,9 +165,15 @@ class ProcessReader:
     def set(self,key,value):
         setattr(self,key,value)
 
+    def CheckObsoleteKeys(self):
+        # these keys were documented but never had an effect: do not produce unpolarised events silently
+        for key in ("electronpolarisation", "positronpolarisation"):
+            if key in self.settings:
+                raise ValueError(f"{self.file}: {key} is not a valid setting, use PolarisationDensity and PolarisationFraction")
+
     def CheckDefaults(self):
-        defaultName = ["initial", "isrmode", "beamstrahlung", "decay", "nlo"]
-        defaultValue = [[11, -11], None, None, None, "lo"]
+        defaultName = ["initial", "isrmode", "beamstrahlung", "decay", "nlo", "model"]
+        defaultValue = [[11, -11], None, None, None, "lo", "SM"]
         for name, value in zip(defaultName, defaultValue):
             if not self.is_set(name):
                 setattr(self, name, value)
@@ -170,26 +182,16 @@ class ProcessReader:
         # if self.get_block("selectors"):
         self.selectors = {}
         self.procselectors = {}
-        pselectors = {}
-        try:
-            for proc in self.settings["selectors"]["Process"]:
-                for key, sel in self.settings["selectors"]["Process"][proc].items():
-                    # if sqrts >0, we have to extend the process ID with _sqrts so that the cuts are applied for all
-                    if sqrtsOverride > 0. :
-                        proc = proc+"_"+str(sqrtsOverride)
-                    pselectors[proc + key] = Selectors.Selectors(proc, key, sel)
-                self.procselectors[proc] = pselectors
-        except Exception as e:
-            #print("Failed to find process specific cuts. Using global.")
-            #print(e)
-            pass
         if self.get_block("selectors"):
-            for name in self.get_block("selectors"):
+            for name, block in self.get_block("selectors").items():
                 if name.lower() == "process":
+                    for proc, cuts in (block or {}).items():
+                        # the cuts have to follow the process names, which are extended if sqrts is overridden
+                        proc += processExtension(sqrtsOverride)
+                        self.procselectors[proc] = {key: Selectors.Selectors(proc, key, sel)
+                                                    for key, sel in (cuts or {}).items()}
                     continue
-                self.selectors[name.lower()] = Selectors.Selectors(
-                    name.lower(), self.settings["selectors"][name]
-                )
+                self.selectors[name.lower()] = Selectors.Selectors("", name.lower(), block)
 
     def LoadAnalysis(self):
         self.anasettings = self.get_block("analysis")

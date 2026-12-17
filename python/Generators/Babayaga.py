@@ -1,4 +1,3 @@
-import sys
 from .GeneratorBase import GeneratorBase
 
 class Babayaga(GeneratorBase):
@@ -36,16 +35,12 @@ class Babayaga(GeneratorBase):
             abs(self.procinfo.get_beam_flavour(1)) != 11
             or abs(self.procinfo.get_beam_flavour(2)) != 11
         ):
-            print(
-                f"Babayaga not implemented for initial state {self.procinfo.get_beam_flavour(1)} {self.procinfo.get_beam_flavour(2)}"
-            )
-            return
+            raise RuntimeError(f"ERROR:{self.name}: initial state {self.procinfo.get_initialstate_pdgString()} not possible")
 
         allowedFinalState = [ 11, 13, 22]
         finalstate = self.procinfo.get_finalstate_pdgList()
         if len(finalstate) != 2 or abs(int(finalstate[0])) != abs(int(finalstate[1])) or abs(int(finalstate[0])) not in allowedFinalState:
-            print(f"ERROR:Final state requested for Babayaga {finalstate[0]},{finalstate[1]} not possible")
-            sys.exit()
+            raise RuntimeError(f"ERROR:{self.name}: final state {finalstate} not possible")
         self.finalstate = "".join(map(self.pdg_to_babayaga, finalstate))
         self.add2GeneratorDatacard(f"fs {self.finalstate}\n")
 
@@ -141,6 +136,10 @@ class Babayaga(GeneratorBase):
 
     def getParticleOperator(self, pdg, prop):
         # not used by Babayaga
+        pass
+
+    def getParticlePropertyUnit(self):
+        # not used
         pass
 
     def getParticleProperty(self, attr):

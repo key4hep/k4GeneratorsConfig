@@ -1,5 +1,4 @@
 from abc import ABC,abstractmethod
-import sys
 import importlib
 import os, stat
 import math
@@ -124,16 +123,14 @@ class GeneratorBase(ABC):
     def canDoBeamstrahlung(self, list):
         if self.procinfo.get("beamstrahlung") is not None:
             if self.name not in list:
-                print(f"WARNING: Generator {self.name} not available for Beamstrahlung")
-                sys.exit()
+                raise RuntimeError(f"ERROR:{self.name}: not available for Beamstrahlung")
 
     def canDoPolarisation(self, list):
         # Check Polarisation
         polFraction = self.procinfo.get_PolarisationFraction();
         if any(item != 0. for item in polFraction):
             if self.name not in list:
-                print(f"WARNING: Generator {self.name} not available for Polarisation")
-                sys.exit()
+                raise RuntimeError(f"ERROR:{self.name}: not available for Polarisation")
 
     def getModel(self):
         theModel = ""
@@ -177,7 +174,7 @@ class GeneratorBase(ABC):
         try:
             key = self.selectorsDict[select.name.lower()]
         except:
-            print(f"{key} cannot be translated into a {self.name} selector")
+            print(f"{select.name} cannot be translated into a {self.name} selector")
             print(f"Ignoring the selector")
             return
 
@@ -342,7 +339,7 @@ class GeneratorBase(ABC):
     def getGeneratorCommand(self,key,value):
         pass
 
-    def addOption2GeneratorDatacard(self,key,value,replace=True):
+    def addOption2GeneratorDatacard(self,key,value,unit="",replace=True):
         # check if the key is already defined in the datacard, then we take the last one (TBC):
         if replace is True:
             if key in self.__datacardContent:
@@ -459,13 +456,18 @@ class GeneratorBase(ABC):
             for attr in particle:
                 value = particle[attr]
                 prop  = self.getParticleProperty(attr)
+                unit  = self.getParticlePropertyUnit()
                 # writing out
                 if prop is not None:
                     command = self.getParticleOperator(pdg,prop)
                     if add2Datacard is True:
-                        self.addOption2GeneratorDatacard(command, value,replace=False)
+                        self.addOption2GeneratorDatacard(command, value, unit, replace=False)
                     else:
                         self.replaceOptionInGeneratorDatacard(command,value)
+
+    @abstractmethod
+    def getParticlePropertyUnit(self):
+        pass
 
     @abstractmethod
     def getParticleProperty(self, attr):

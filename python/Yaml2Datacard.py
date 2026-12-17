@@ -69,7 +69,7 @@ class Yaml2Datacard:
             self.processReader = Reader.ProcessReader(self.args.yaml, sqrts)
             # set the number of events if present
             if self.args.nevts != -1:
-                self.processReader.set("events", events)
+                self.processReader.set("events", self.args.nevts)
             # the datacard outputDir may differ
             self.processOutputDir()
             # extract information

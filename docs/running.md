@@ -16,6 +16,14 @@ k4GeneratorsConfig --yaml input.yaml --outputDir /path/to/out
 ```
 overriding settings in the `input.ymal`
 
+## Checking the input
+
+Before making the datacards, check that all settings are known and that every generator can apply them:
+```
+k4GeneratorsConfig --validate --yaml input.yaml
+```
+Use the same `--sqrts` as for `--make`.
+
 ## Running Event Generation
 
 The event generation step can be run as well:

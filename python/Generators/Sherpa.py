@@ -13,16 +13,17 @@ class Sherpa(GeneratorBase):
         # set up the correspondance between the yamlInput and the Sherpa convention
         self.selectorsDict['pt']    = "PT"
         self.selectorsDict['et']    = "ET"
-        self.selectorsDict['rapidity'] = "Rapidity"
+        self.selectorsDict['energy'] = "E"
+        self.selectorsDict['rapidity'] = "Y"
         self.selectorsDict['eta']   = "Eta"
         self.selectorsDict['theta'] = "Eta"
 
         self.selectorsDict['mass']     = "Mass"
-        self.selectorsDict['angle']    = "Angle"
-        self.selectorsDict['deltaeta']      = "DeltaEta"
-        self.selectorsDict['deltarapidity'] = "DeltaY"
-        self.selectorsDict['deltaphi']      = "DeltaPhi"
-        self.selectorsDict['deltar']        = "DeltaR"
+        # Sherpa has no selector for the angle between two particles (list: Sherpa "SHOW_SELECTOR_SYNTAX: 1")
+        self.selectorsDict['deltaeta']      = "DEta"
+        self.selectorsDict['deltarapidity'] = "DY"
+        self.selectorsDict['deltaphi']      = "DPhi"
+        self.selectorsDict['deltar']        = "DR"
 
     def setModelParameters(self):
         # no alphaS and MZ, these are default
@@ -236,6 +237,10 @@ class Sherpa(GeneratorBase):
 
     def getGeneratorCommand(self,key,value):
         return f"{key}: {value}"
+
+    def getParticlePropertyUnit(self):
+        # not used
+        pass
 
     def getParticleProperty(self, d):
         name = None

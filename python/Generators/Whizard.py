@@ -16,11 +16,13 @@ class Whizard(GeneratorBase):
         # set up the correspondance between the yamlInput and the Sherpa convention
         self.selectorsDict['pt']    = "Pt"
         self.selectorsDict['energy']= "E"
-        self.selectorsDict['rapidity'] = "rap"
-        self.selectorsDict['eta']   = "eta"
+        # the names are case sensitive: with an unknown one Whizard continues without any cuts
+        self.selectorsDict['rapidity'] = "Rap"
+        self.selectorsDict['eta']   = "Eta"
         self.selectorsDict['theta'] = "Theta"
 
-        self.selectorsDict['mass']     = "m"
+        # M is the invariant mass of the pair
+        self.selectorsDict['mass']     = "M"
 
     def setModelParameters(self):
         # no alphaS and MZ, these are default
@@ -129,19 +131,14 @@ class Whizard(GeneratorBase):
     def add2ParticleSelector2Card(self, sel, name):
         Min, Max = sel.get_MinMax()
         flavs = sel.get_Flavours()
-        if len(flavs) == 2:
-            f1 = self.pdg_to_whizard(flavs[0])
-            f2 = self.pdg_to_whizard(flavs[1])
+        # either a single pair [f1, f2] or a list of pairs [[f1, f2], ...]
+        pairs = [flavs] if not isinstance(flavs[0], (list, tuple)) else flavs
+        for pair in pairs:
+            f1 = self.pdg_to_whizard(pair[0])
+            f2 = self.pdg_to_whizard(pair[1])
             if str(f1) not in self.finalstate or str(f2) not in self.finalstate:
-                return
-            self.addCut2GeneratorDatacard(" all {Min} < {name} <= {Max} [{f1},{f2}] \n")
-        else:
-            for fl in flavs:
-                f1 = self.pdg_to_whizard(fl[0])
-                f2 = self.pdg_to_whizard(fl[1])
-                if str(f1) not in self.finalstate or str(f2) not in self.finalstate:
-                    continue
-                self.addCut2GeneratorDatacard(f" all {Min} < {name} <= {Max} [{f1},{f2}] \n")
+                continue
+            self.addCut2GeneratorDatacard(f" all {Min} < {name} <= {Max} [{f1},{f2}] \n")
 
     def add1ParticleSelector2Card(self, sel, name):
         # if the unit is deg or rad, we need to change it:
@@ -212,6 +209,10 @@ class Whizard(GeneratorBase):
 
     def getGeneratorCommand(self,key,value):
         return f"{key} = {value}"
+
+    def getParticlePropertyUnit(self):
+        # not used
+        pass
 
     def getParticleProperty(self, d):
         name = None

@@ -11,6 +11,7 @@ from Production import makeGeneratorDatacards
 from Production import checkGeneratorDatacards
 from Production import generate
 from Production import summary
+from Validation import validateInput
 
 class k4GeneratorsConfig():
     def __init__(self,arguments=None):
@@ -21,6 +22,12 @@ class k4GeneratorsConfig():
             "--make",
             action='store_true',
             help="make the generator datacards from the yaml files"
+        )
+
+        parser.add_argument(
+            "--validate",
+            action='store_true',
+            help="check the yaml files without writing datacards: unknown settings, generators which cannot do the process, cuts which are not applied"
         )
 
         self.yamlDefault = [os.path.dirname(os.path.realpath(__file__))+'/../examples']
@@ -130,6 +137,9 @@ class k4GeneratorsConfig():
         args = parser.parse_args(arguments)
         # check the arguments
         self.processArguments(args)
+        # check the input, stops here if there are errors
+        if self.args.validate:
+            validateInput(self.args)
         # make the GeneratorDatacards
         if self.args.make:
             makeGeneratorDatacards(self.args)
@@ -146,6 +156,8 @@ class k4GeneratorsConfig():
     def processArguments(self, args):
         # make a deep copy of the arguments:
         self.args = copy.deepcopy(args)
+        # options to be read for the yaml files
+        needsInput = args.make or args.all or args.validate
         # OPTION: outputDir
         # differentiate between option being given or not
         try:
@@ -181,64 +193,64 @@ class k4GeneratorsConfig():
                 sys.exit(message)
 
         # make sure that Warnings are issued when options specific to --make are invoked, make is false
-        message = "k4GeneratorsConfig::WARNING invoking option specific to --make or --all:"
+        message = "k4GeneratorsConfig::WARNING invoking option specific to --make, --validate or --all:"
         try:
             check = self.args.yaml
-            if not args.make and not args.all:
+            if not needsInput:
                 print(f"{message} --yaml {self.args.yaml} has no effect")
         except AttributeError as e:
-            if args.make or args.all:
+            if needsInput:
                 self.args.yaml = self.yamlDefault
         try:
             check = self.args.sqrts
-            if not args.make and not args.all:
+            if not needsInput:
                 print(f"{message} --sqrts {self.args.sqrts} has no effect")
         except AttributeError as e:
-            if args.make or args.all:
+            if needsInput:
                 self.args.sqrts = self.sqrtsDefault
         try:
             check = self.args.seed
             self.args.seedOverride = True
             if check <= 0:
                 sys.exit(f"k4GeneratorsConfig::ERROR --seed {self.args.seed} specified, must be >0")
-            if not args.make and not args.all:
+            if not needsInput:
                 print(f"{message} --seed {self.args.seed} has no effect")
         except AttributeError as e:
-            if args.make or args.all:
+            if needsInput:
                 self.args.seed = self.seedDefault
                 self.args.seedOverride = False
         try:
             check = self.args.nevts
-            if not args.make and not args.all:
+            if not needsInput:
                 print(f"{message} --nevts {self.args.nevts} has no effect")
         except AttributeError as e:
-            if args.make or args.all:
+            if needsInput:
                 self.args.nevts = self.nevtsDefault
         try:
             check = self.args.parameterTag
-            if not args.make and not args.all:
+            if not needsInput:
                 print(f"{message} --parameterTag {self.args.parameterTag} has no effect")
         except AttributeError as e:
-            if args.make or args.all:
+            if needsInput:
                 self.args.parameterTag = self.parameterTagDefault
         try:
             check = self.args.parameterTagFile
-            if not args.make and not args.all:
+            if not needsInput:
                 print(f"{message} --parameterTagFile {self.args.parameterTagFile} has no effect")
         except AttributeError as e:
-            if args.make or args.all:
+            if needsInput:
                 self.args.parameterTagFile = self.parameterTagFileDefault
         try:
             check = self.args.key4hepVersion
-            if not args.make and not args.all:
+            if not needsInput:
                 print(f"{message} --key4hepVersion {self.args.key4hepVersion} has no effect")
         except AttributeError as e:
-            if args.make or args.all:
+            if needsInput:
                 self.args.key4hepVersion = self.key4hepVersionDefault
 
         # special treatment for nightlies storetrue
-        if not args.make and not args.all and args.key4hepUseNightlies:
-            print(f"k4GeneratorsConfig::WARNING invoking option specific to --make or --all : --key4hepUseNightlies has no effect")
+        if not needsInput and args.key4hepUseNightlies:
+            print(f"k4GeneratorsConfig::WARNING invoking option specific to --make, --validate or --all : --key4hepUseNightlies has no effect")
 
 if __name__ == "__main__":
     k4GeneratorsConfig()
