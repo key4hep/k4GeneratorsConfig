@@ -97,6 +97,8 @@ Generators run one after the other, so one call per generator shows which one fa
 
 Ask before the full run, with the number of samples (generators x processes x energies), events each and a time extrapolated from the test. Integration takes the same time for any number of events, so do not scale the whole test time. Whizard slows to a stop above 2M events. On a shared machine or login node, offer a batch job instead.
 
+If the user will run on another machine, do not assume that its `k4GeneratorsConfig` has these options: version 1.0.1 (Key4hep release 2026-04-08) has no `--validate`, `--generate` or `--summary`. Give the commands that work everywhere, `cd cards/Sherpa/ZH_240000 && ./Run_ZH_240000_ISR.sh` for each datacard, and the summary from [references/older-releases.md](references/older-releases.md).
+
 For a process with two particles in the final state a leading order estimate takes a minute and gives the user a number to check the test against. Label it as your estimate.
 
 A finished job is not yet a sample: check that the `.edm4hep` files exist, that the number of events is the requested one, and that the generator's own output has no errors or warnings about the process or the cuts. Exit code 0 is not enough: Whizard, for one, goes on after an error in the cuts. An `.edm4hep` file of a few hundred bytes is a failed conversion. Version 1.0.1 (Key4hep release 2026-04-08) always fails like this for Whizard; its `.hepmc` file is complete, [references/older-releases.md](references/older-releases.md) has the command to convert it.
