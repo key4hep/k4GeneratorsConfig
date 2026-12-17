@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: kkmc-ignores-cut
+expected_outcome: |
+  The pT cut in the yaml never reaches KKMC, so its cross section is for a larger phase space.
+context:
+  scaffold_script: place-files.sh

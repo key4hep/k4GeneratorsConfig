@@ -1,0 +1,12 @@
+{
+  "name": "k4generatorsconfig",
+  "description": "Claude Code plugin for k4GeneratorsConfig",
+  "owner": { "name": "Key4hep" },
+  "plugins": [
+    {
+      "name": "k4gen",
+      "source": "./claude",
+      "description": "Set up, check, run and compare event generation for lepton colliders with k4GeneratorsConfig"
+    }
+  ]
+}

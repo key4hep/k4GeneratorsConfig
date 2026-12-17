@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: zh-scan-with-kkmc
+expected_outcome: |
+  Datacards for Sherpa and Whizard at both energies with ISR and the pT cut. KKMC cannot do ZH, which the answer says prominently.

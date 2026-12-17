@@ -1,0 +1,8 @@
+{
+  "name": "k4gen",
+  "description": "Set up, check, run and compare event generation for lepton colliders with k4GeneratorsConfig",
+  "version": "0.1.0",
+  "author": { "name": "The k4GeneratorsConfig authors" },
+  "homepage": "https://github.com/key4hep/k4GeneratorsConfig",
+  "license": "Apache-2.0"
+}

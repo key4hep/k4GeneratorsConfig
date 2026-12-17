@@ -260,6 +260,7 @@ Tracking/test/testTrackFinder/SteeringFile_IDEA_o1_v03.py
 DataAlgFORGEANT.root
 
 # AI tools
-.claude/
+.claude/*
+!.claude/skills/
 .codex/
 .aider.*
