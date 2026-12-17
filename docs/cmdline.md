@@ -24,6 +24,16 @@ The creation of datacards is triggered by `--make`
 | --key4hepVersion      | string (date)    | ---     | Specific Key4HEP release in YYYY-MM-DD format |
 | --key4hepUseNightlies | flag             | false   | Use nightly Key4HEP builds instead of stable releases |
 
+## Validate
+
+The check of the yaml files is triggered by `--validate`. It takes the options of `--make` and does not write any files.
+
+| **Key** | **Type** | **Default** | **Function** |
+| --- | --- | --- | --- |
+| --validate            | flag             | false   | report unknown settings, generators which cannot do the process and cuts which are not applied |
+
+The exit code is not zero if there are errors. With `--validate --make` the datacards are only made if there are none. A generator which cannot do a process is a warning: its datacards are missing, the others are not affected.
+
 ## Compare
 
 The comparison of datacards is triggered by `--check`

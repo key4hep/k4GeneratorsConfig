@@ -1,5 +1,4 @@
 from abc import ABC,abstractmethod
-import sys
 import importlib
 import os, stat
 import math
@@ -124,16 +123,14 @@ class GeneratorBase(ABC):
     def canDoBeamstrahlung(self, list):
         if self.procinfo.get("beamstrahlung") is not None:
             if self.name not in list:
-                print(f"WARNING: Generator {self.name} not available for Beamstrahlung")
-                sys.exit()
+                raise RuntimeError(f"ERROR:{self.name}: not available for Beamstrahlung")
 
     def canDoPolarisation(self, list):
         # Check Polarisation
         polFraction = self.procinfo.get_PolarisationFraction();
         if any(item != 0. for item in polFraction):
             if self.name not in list:
-                print(f"WARNING: Generator {self.name} not available for Polarisation")
-                sys.exit()
+                raise RuntimeError(f"ERROR:{self.name}: not available for Polarisation")
 
     def getModel(self):
         theModel = ""

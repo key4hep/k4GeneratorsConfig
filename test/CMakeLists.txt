@@ -48,6 +48,10 @@ foreach(generator ${generatorList} ${datacardOnlyList})
   check_generator_datacards( ${generator} )
 endforeach()
 
+# input handling: nothing of the yaml file or the command line is dropped silently
+add_test(NAME inputHandling COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/test_input.py )
+add_test(NAME inputValidation COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/test_validate.py )
+
 # Herwig datacard content: process, cuts, ISR/FSR, EW scheme, only existing Herwig interfaces
 add_test(NAME herwigDatacards COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/test_herwig.py )
 if(TEST_RUN_HERWIG)

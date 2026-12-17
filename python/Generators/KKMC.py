@@ -1,4 +1,4 @@
-import os, sys
+import os
 from .GeneratorBase import GeneratorBase
 import Parameters as ParameterModule
 from Parameters import Parameter as ParameterClass
@@ -49,20 +49,15 @@ class KKMC(GeneratorBase):
     def fill_datacard(self):
         if (
             abs(self.procinfo.get_beam_flavour(1)) != 11
-            or abs(self.procinfo.get_beam_flavour(1)) != 11
+            or abs(self.procinfo.get_beam_flavour(2)) != 11
         ):
-            print(
-                f"KKMC not implemented for initial state {self.KKMC_beam1} {self.KKMC_beam2}"
-            )
-            return
+            raise RuntimeError(f"ERROR:{self.name}: initial state {self.procinfo.get_initialstate_pdgString()} not possible")
 
         finalstate = self.procinfo.get_finalstate_pdgList()
         if len(finalstate) != 2:
-            print("WARNING: KKMC is only for e+e- -> f fbar")
-            sys.exit()
+            raise RuntimeError(f"ERROR:{self.name}: only for e+e- -> f fbar, final state {finalstate} not possible")
         if abs(int(finalstate[0])) != abs(int(finalstate[1])) or abs(int(finalstate[0])) > 16 or (abs(int(finalstate[0])) > 5 and abs(int(finalstate[0])) < 11):
-            print(f"WARNING: Final states {finalstate} not allowed in KKMC")
-            sys.exit()
+            raise RuntimeError(f"ERROR:{self.name}: final state {finalstate} not possible")
         self.finalstate = self.pdg_to_KKMC(finalstate[0])
         self.replaceOptionInGeneratorDatacard("_seed", self.procinfo.get_rndmSeed())
         self.replaceOptionInGeneratorDatacard("_energy", self.procinfo.get("sqrts"))

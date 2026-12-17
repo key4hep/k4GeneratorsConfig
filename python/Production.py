@@ -10,6 +10,7 @@ import filecmp
 import difflib
 
 from Yaml2Datacard import Yaml2Datacard
+from Generators import Generators
 
 class ProductionBase(ABC):
     """Base class for all k4GeneratorConfig operations"""
@@ -26,7 +27,8 @@ class ProductionBase(ABC):
 
     def getGenerators(self, generator):
         if generator == "All":
-            return os.listdir(self._outputDir)
+            # the directory also holds files, e.g. sqrts.yaml
+            return [name for name in os.listdir(self._outputDir) if os.path.isdir(f"{self._outputDir}/{name}")]
         else:
             return [generator]
 
@@ -124,6 +126,9 @@ class makeGeneratorDatacards(ProductionBase):
     def execute(self, generator, process):
         pass
 
+    def processFile(self, args):
+        Yaml2Datacard(args).processFile()
+
     def prepareYamls(self, yamlList):
         # check whether this is a list of directories or mixed or files
         yamlDirs = []
@@ -132,6 +137,8 @@ class makeGeneratorDatacards(ProductionBase):
                 self._yamlFiles.append(os.path.abspath(yaml))
             elif os.path.isdir(yaml):
                 yamlDirs.append(os.path.abspath(yaml))
+            else:
+                sys.exit(f"k4GeneratorsConfig::ERROR --yaml {yaml} is not a directory or a .yaml file with processes")
 
         # now we have a list of directories and a list of yaml files, extend the list of yaml files in the directories
         for yamlDir in yamlDirs:
@@ -179,9 +186,14 @@ class makeGeneratorDatacards(ProductionBase):
             else:
                 self.Yaml2DatacardArgs.sqrts      = ""
             print(message)
-            Yaml2Datacard(self.Yaml2DatacardArgs).processFile()
+            self.processFile(self.Yaml2DatacardArgs)
         # return to the starting point
         os.chdir(cwd)
+        # make missing datacards visible
+        if Generators.refused:
+            print(f"WARNING: no datacards, not possible with this generator: {', '.join(Generators.refused)}")
+        if Generators.failed:
+            sys.exit(f"ERROR: no datacards because of errors: {', '.join(Generators.failed)}")
 
 class checkGeneratorDatacards(ProductionBase):
     """Check Generator Datacards"""

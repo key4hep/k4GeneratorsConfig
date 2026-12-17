@@ -1,7 +1,13 @@
 import importlib
+import os
 
 class Generators:
     """Generator class"""
+
+    # generator and process combinations without datacards, collected for the summary at the end:
+    # refused: the generator cannot do what was requested, failed: anything unexpected
+    refused = []
+    failed  = []
 
     def __init__(self, settings):
         self.generator_list = settings.get_generators()
@@ -26,11 +32,14 @@ class Generators:
                 generatorObj.finalize()
 
             except ModuleNotFoundError:
+                self.noDatacard(self.failed, generatorName)
                 print(f"{generatorName} python module not found for {self.proc_info.get('_proclabel')}")
             except AttributeError as e:
+                self.noDatacard(self.failed, generatorName)
                 print(f"{generatorName} class could not be loaded with getattr for {self.proc_info.get('_proclabel')} or class initialization did not work with message:")
                 print(e)
             except RuntimeError as e:
+                self.noDatacard(self.refused, generatorName)
                 print(f"Error during runtime: {e}")
                 print(f"Datacard files and execution scripts not written for generator {generatorName}")
             except:
@@ -38,3 +47,14 @@ class Generators:
                 print(f"Execution of {generatorName} for {self.proc_info.get('_proclabel')} resulted in an exception, check the module for problems with loading doownstream modules like the corresponding ProcDB etc")
                 print("Datacard files and execution scripts not written for this generator")
                 raise
+
+    def noDatacard(self, collection, generatorName):
+        procname = self.proc_info.get("procname")
+        collection.append(f"{generatorName}/{procname}")
+        # an empty directory would be taken for a process to be run by --generate
+        # (the generator directory is only removed if no other process is left)
+        try:
+            os.rmdir(f"{generatorName}/{procname}")
+            os.rmdir(generatorName)
+        except OSError:
+            pass

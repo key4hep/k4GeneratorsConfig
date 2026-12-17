@@ -16,8 +16,9 @@ class Whizard(GeneratorBase):
         # set up the correspondance between the yamlInput and the Sherpa convention
         self.selectorsDict['pt']    = "Pt"
         self.selectorsDict['energy']= "E"
-        self.selectorsDict['rapidity'] = "rap"
-        self.selectorsDict['eta']   = "eta"
+        # the names are case sensitive: with an unknown one Whizard continues without any cuts
+        self.selectorsDict['rapidity'] = "Rap"
+        self.selectorsDict['eta']   = "Eta"
         self.selectorsDict['theta'] = "Theta"
 
         self.selectorsDict['mass']     = "m"

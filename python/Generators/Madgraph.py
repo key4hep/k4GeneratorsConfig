@@ -29,10 +29,7 @@ class Madgraph(GeneratorBase):
         self.selectorsDict['theta'] = "eta"
 
         self.selectorsDict['mass']     = "mxx"
-        self.selectorsDict['angle']     = "Angle"
-        self.selectorsDict['deltarapidity'] = "DeltaY"
-        self.selectorsDict['deltaphi']      = "DeltaPhi"
-        self.selectorsDict['deltar']        = "DeltaR"
+        # the run card has no other cuts for a pair of given particles
 
     def setModelParameters(self):
         # no alphaS and MZ, these are default

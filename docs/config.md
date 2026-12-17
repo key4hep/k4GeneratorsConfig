@@ -9,6 +9,7 @@ The following are a list of user settings that are common to all event generator
 Generators:
   - Babayaga
   - Herwig
+  - KKMC
   - Madgraph
   - Pythia
   - Sherpa
@@ -25,9 +26,9 @@ ISRMode: 1
 ```
 default: 0 (turned off)
 
-- **RandomSeed**: Seed for the event generation
+- **RandomSeed**: Seed for the event generation, set for each process under **Processes** (or for all with `--seed`)
 
-- **OutputFormat**: Format in which the monte-carlo events will be written out to. Currently supported options are edm4hep, hepmc and lhe (default: edm4hep)
+- **OutputFormat**: Format in which the monte-carlo events will be written out to. Currently supported options are edm4hep, hepmc3 and lhe (default: edm4hep)
 
 - **OutDir**: The directory to which the run-cards will be saved. Current default is $PWD/Run-Cards.
 
@@ -44,7 +45,7 @@ EWScheme: Gmu
 
 - **EWParamDevThreshold**: threshold for issueing a warning if a LO EW parameter set by a parameter set deviates by more than this relative amount from the value derived from $G_F$, $M_W$, $M_Z$ (it is then replaced by the derived value)
 
-- **NLO**: integer to turn on/off NLO with default: 0 (off)
+- **NLO**: perturbative order, `lo` (default) or `qed`. Only Babayaga uses it: `qed` turns on its QED and electroweak corrections
 
 - **Processes**: A list of processes which runcards should be generated. Each process should have its own unique name. Under these headings you can
 				 specify the initial and final states, a list of pdg codes, to be generated and at what order e.g [EW,QCD].
@@ -95,16 +96,34 @@ By default, no restrictions are applied on the available phase space. If necessa
   - **One Particle Selectors**:
   	- **PT**: Cut on the transverse momenta
   	- **ETA**: Cut on the pseduorapidity
-  	- **Y**: Cut on the Rapidity
+  	- **Rapidity**: Cut on the Rapidity
   	- **ET**: Cut on the Transverse energy
+  	- **Energy**: Cut on the energy
+  	- **Theta**: Cut on the polar angle, needs `Unit: deg` or `Unit: rad`
 
   - **Two Particle Selectors**:
   	- **Mass**: Cut on the invariant mass of two particles
   	- **Angle**: Cut on the angular separation in radians
-  	- **DEta**: Cut on the pseudorapidity separation
-  	- **DY**: Cut on the rapidity separation
-  	- **DPhi**: Cut on the azimuthal separation in radians
-  	- **DR**: Cut on the R separation
+  	- **DeltaEta**: Cut on the pseudorapidity separation
+  	- **DeltaRapidity**: Cut on the rapidity separation
+  	- **DeltaPhi**: Cut on the azimuthal separation in radians
+  	- **DeltaR**: Cut on the R separation
+
+Cuts directly under **Selectors** apply to all processes, cuts for a single process are set under **Process** and its name:
+```yaml
+Selectors:
+  PT:
+    Min: 10
+    Flavour: [13, -13]
+  Process:
+    Muon:
+      Theta:
+        Min: 15
+        Max: 165
+        Unit: deg
+        Flavour: [13, -13]
+```
+Not every generator can apply every cut, `--validate` reports the cuts which are missing in a datacard.
 
 
 ## Generator Specific Settings
@@ -113,9 +132,10 @@ Here we summarise the settings available to a subset of generators.
 
 - **Beam Polarization**: Polarized beams are available for Madgraph, Sherpa and Whizard. It can be set as follows
 ```yaml
-PositronPolarisation: 0.3
-ElectronPolarisation: 0.8
+PolarisationDensity: [-1, 1]
+PolarisationFraction: [0.8, 0.3]
 ```
+The entries refer to the two particles of **Initial** (default: electron, positron): **PolarisationDensity** is the sign (1 or -1) and **PolarisationFraction** the degree of polarisation (0 to 1).
 - **Beamstrahlung**: is turned on by specifying the type of accelerator. Allowed values are: ILC, FCC, C3, CEPC, HALFHF.
 ```yaml
 Beamstrahlung: ILC
